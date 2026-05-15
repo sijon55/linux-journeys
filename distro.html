@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Journey - Distribution</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --bg4: #252525;
+    --border: #2a2a2a;
+    --text: #e0e0e0;
+    --text2: #999;
+    --text3: #666;
+    --accent: #00bfa5;
+    --accent2: #00897b;
+    --green: #4caf50;
+    --red: #f44336;
+    --yellow: #ffc107;
+    --orange: #ff9800;
+    --blue: #2196f3;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* === NAVBAR === */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .navbar-brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--text);
+  }
+
+  .navbar-brand svg { width: 28px; height: 28px; }
+
+  .navbar-brand span {
+    font-size: 18px; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #26c6da);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .navbar-links { display: flex; align-items: center; gap: 20px; }
+
+  .navbar-links a {
+    color: var(--text2); text-decoration: none; font-size: 14px;
+    font-weight: 500; transition: color 0.2s;
+  }
+  .navbar-links a:hover { color: var(--accent); }
+
+  /* === BACK BAR === */
+  .back-bar {
+    position: fixed; top: 60px; left: 0; right: 0; z-index: 999;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .back-bar a {
+    color: var(--accent); text-decoration: none; font-size: 14px;
+    font-weight: 500; display: flex; align-items: center; gap: 6px;
+    transition: opacity 0.2s;
+  }
+  .back-bar a:hover { opacity: 0.8; }
+
+  .back-bar .separator { color: var(--text3); font-size: 12px; margin: 0 4px; }
+
+  .back-bar .distro-crumb { color: var(--text2); font-size: 14px; font-weight: 500; }
+
+  /* === DISTRO HERO === */
+  .distro-hero {
+    margin-top: 108px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 32px;
+  }
+
+  .distro-hero-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; gap: 32px; align-items: flex-start;
+  }
+
+  .distro-hero-logo {
+    width: 100px; height: 100px; border-radius: 20px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .distro-hero-logo svg { width: 70px; height: 70px; }
+  .distro-hero-logo img { width: 70px; height: 70px; object-fit: contain; }
+
+  .distro-hero-info { flex: 1; }
+
+  .distro-hero-info h1 {
+    font-size: 32px; font-weight: 700; color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .distro-subtitle {
+    font-size: 16px; color: var(--text2); margin-bottom: 16px;
+  }
+
+  .distro-description {
+    font-size: 15px; color: var(--text2); line-height: 1.8;
+    margin-bottom: 20px;
+  }
+
+  .distro-description p { margin-bottom: 12px; }
+  .distro-description strong { color: var(--accent); }
+
+  .distro-hero-actions {
+    display: flex; gap: 12px; margin-bottom: 16px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--bg3); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .distro-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+
+  .tag {
+    display: inline-flex; align-items: center; padding: 4px 14px;
+    border-radius: 20px; font-size: 12px; font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .tag-beginner { background: rgba(76,175,80,0.15); color: var(--green); }
+  .tag-intermediate { background: rgba(255,152,0,0.15); color: var(--orange); }
+  .tag-advanced { background: rgba(244,67,54,0.15); color: var(--red); }
+  .tag-rolling { background: rgba(33,150,243,0.15); color: var(--blue); }
+  .tag-fixed { background: rgba(156,39,176,0.15); color: #ce93d8; }
+  .tag-default { background: var(--bg4); color: var(--text2); }
+
+  /* === DETAILS SECTION === */
+  .distro-details-section {
+    padding: 40px 32px;
+    max-width: 900px; margin: 0 auto;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .detail-column h2 {
+    font-size: 16px; font-weight: 700; color: var(--text);
+    margin-bottom: 16px; text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .detail-label { color: var(--text3); font-weight: 500; }
+  .detail-value { color: var(--text); font-weight: 600; text-align: right; }
+
+  .env-tags {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+  }
+
+  .env-tag {
+    padding: 5px 14px; border-radius: 6px; font-size: 12px;
+    font-weight: 500; background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border); transition: all 0.2s;
+  }
+
+  .env-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .detail-subtitle {
+    font-size: 13px; font-weight: 600; color: var(--text3);
+    margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* === QUIZ BANNER === */
+  .quiz-banner {
+    margin: 32px 32px 0;
+    max-width: 900px;
+    margin-left: auto; margin-right: auto;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 16px;
+    padding: 32px 40px;
+    text-align: center;
+  }
+
+  .quiz-banner h3 {
+    font-size: 20px; font-weight: 700; color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .quiz-banner p {
+    font-size: 14px; color: rgba(255,255,255,0.8);
+    margin-bottom: 20px;
+  }
+
+  .quiz-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px; border-radius: 8px;
+    font-size: 14px; font-weight: 700;
+    background: #fff; color: var(--accent2);
+    border: none; cursor: pointer; transition: all 0.2s;
+    text-decoration: none;
+  }
+  .quiz-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+
+  /* === RELATED DISTROS === */
+  .related-section {
+    padding: 40px 32px 60px;
+    max-width: 900px; margin: 0 auto;
+  }
+
+  .related-section h2 {
+    font-size: 18px; font-weight: 700; color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+  }
+
+  .related-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .related-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .related-card-logo {
+    width: 44px; height: 44px;
+    margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .related-card-logo svg { width: 100%; height: 100%; }
+
+  .related-card h4 {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .related-card span {
+    font-size: 11px; color: var(--text3);
+  }
+
+  /* === FOOTER === */
+  .footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 32px;
+    text-align: center;
+  }
+
+  .footer p { font-size: 13px; color: var(--text3); }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* === NOT FOUND === */
+  .not-found {
+    text-align: center; padding: 100px 20px;
+  }
+  .not-found h2 { font-size: 24px; margin-bottom: 12px; }
+  .not-found p { color: var(--text2); margin-bottom: 24px; }
+  .not-found a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 700px) {
+    .distro-hero-inner { flex-direction: column; align-items: center; text-align: center; }
+    .distro-hero-actions { justify-content: center; }
+    .distro-tags { justify-content: center; }
+    .details-grid { grid-template-columns: 1fr; }
+    .quiz-banner { margin: 24px 16px 0; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
+      <polyline points="4 17 10 11 4 5"></polyline>
+      <line x1="12" y1="19" x2="20" y2="19"></line>
+    </svg>
+    <span>Linux Journey</span>
+  </a>
+  <div class="navbar-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#courses">Courses</a>
+    <a href="index.html#distributions">Distributions</a>
+  </div>
+</nav>
+
+<!-- Back Bar -->
+<div class="back-bar">
+  <a href="index.html#distributions">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    All distributions
+  </a>
+  <span class="separator">/</span>
+  <span class="distro-crumb" id="distro-crumb">Loading...</span>
+</div>
+
+<!-- Main Content -->
+<div id="distro-content">
+  <!-- Populated by JS -->
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>Made with love for the Linux community &mdash; <a href="index.html">Linux Journey</a></p>
+</div>
+
+<!-- Load Data -->
+<script src="distro-data.js"></script>
+
+<script>
+// SVG Logos for each distro
+var distroLogos = {
+  'cachyos': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#1a9e8f"/><text x="50" y="62" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="42" font-weight="700">C</text><circle cx="30" cy="30" r="6" fill="rgba(255,255,255,0.4)"/><circle cx="70" cy="30" r="6" fill="rgba(255,255,255,0.4)"/><circle cx="50" cy="78" r="6" fill="rgba(255,255,255,0.4)"/></svg>',
+
+  'linux-mint': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#87CF3E"/><path d="M30 30 L30 65 C30 70 34 74 40 74 L60 74 C66 74 70 70 70 65 L70 42 C70 38 66 34 62 34 L54 34 L54 58 C54 62 52 64 48 64 L42 64 C38 64 36 62 36 58 L36 38 C36 34 40 30 44 30 Z" fill="#fff"/></svg>',
+
+  'arch-linux': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#1793D1"/><path d="M50 18 L38 52 L44 52 L50 34 L56 52 L62 52 Z" fill="#fff"/><path d="M36 56 L50 82 L64 56 L58 56 L50 72 L42 56 Z" fill="#fff"/></svg>',
+
+  'debian': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#A80030"/><path d="M55 25 C42 25 32 36 32 50 C32 64 42 75 55 75 C60 75 65 73 69 69 L69 69 C65 74 59 77 52 77 C38 77 28 65 28 50 C28 35 38 23 52 23 C59 23 64 25 68 29 L68 29 C64 26 60 25 55 25 Z" fill="#fff"/><path d="M62 35 L62 65 L58 65 L58 41 L50 65 L46 65 L38 41 L38 65 L34 65 L34 35 L40 35 L48 58 L56 35 Z" fill="#fff"/></svg>',
+
+  'fedora': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#3C6EB4"/><path d="M50 20 C35 20 22 33 22 48 C22 60 30 72 42 76 L42 62 C36 60 32 54 32 48 C32 38 40 28 50 28 C60 28 68 38 68 48 C68 54 64 60 58 62 L58 76 C70 72 78 60 78 48 C78 33 65 20 50 20 Z" fill="#fff"/><circle cx="50" cy="48" r="8" fill="#fff"/></svg>',
+
+  'ubuntu': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#E95420"/><circle cx="50" cy="22" r="10" fill="#fff"/><circle cx="24" cy="65" r="10" fill="#fff"/><circle cx="76" cy="65" r="10" fill="#fff"/><circle cx="50" cy="22" r="5" fill="#E95420"/><circle cx="24" cy="65" r="5" fill="#E95420"/><circle cx="76" cy="65" r="5" fill="#E95420"/><line x1="50" y1="32" x2="24" y2="55" stroke="#fff" stroke-width="4"/><line x1="50" y1="32" x2="76" y2="55" stroke="#fff" stroke-width="4"/><line x1="24" y1="65" x2="76" y2="65" stroke="#fff" stroke-width="4"/></svg>',
+
+  'pop-os': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="18" fill="#48B9C7"/><text x="50" y="44" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="28" font-weight="700">Pop!</text><text x="50" y="72" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-family="Inter,sans-serif" font-size="18" font-weight="600">_OS</text></svg>'
+};
+
+// === Initialize ===
+function init() {
+  var distroId = window.location.hash.replace('#', '') || '';
+
+  if (!distroId || !distroData[distroId]) {
+    showNotFound();
+    return;
+  }
+
+  renderDistro(distroId);
+}
+
+function renderDistro(distroId) {
+  var d = distroData[distroId];
+  document.getElementById('distro-crumb').textContent = d.name;
+  document.title = 'Linux Journey - ' + d.name;
+
+  var logoHtml = distroLogos[distroId] || '';
+
+  // Build tags
+  var tagsHtml = '';
+  d.tags.forEach(function(tag) {
+    var tagClass = 'tag-default';
+    if (tag === 'beginner') tagClass = 'tag-beginner';
+    else if (tag === 'intermediate') tagClass = 'tag-intermediate';
+    else if (tag === 'advanced') tagClass = 'tag-advanced';
+    else if (tag === 'rolling') tagClass = 'tag-rolling';
+    else if (tag === 'fixed') tagClass = 'tag-fixed';
+    tagsHtml += '<span class="tag ' + tagClass + '">' + tag + '</span>';
+  });
+
+  // Build DE tags
+  var deTagsHtml = '';
+  d.desktopEnvironments.forEach(function(de) {
+    deTagsHtml += '<span class="env-tag">' + de + '</span>';
+  });
+
+  // Build arch tags
+  var archTagsHtml = '';
+  d.architectures.forEach(function(arch) {
+    archTagsHtml += '<span class="env-tag">' + arch + '</span>';
+  });
+
+  // Build use case tags
+  var useTagsHtml = '';
+  d.useCases.forEach(function(uc) {
+    useTagsHtml += '<span class="env-tag">' + uc + '</span>';
+  });
+
+  // Difficulty badge class
+  var diffClass = 'tag-' + d.difficulty;
+
+  // Related distros (exclude current)
+  var relatedHtml = '';
+  var relatedKeys = Object.keys(distroData).filter(function(k) { return k !== distroId; });
+  relatedKeys.forEach(function(key) {
+    var r = distroData[key];
+    var rLogo = distroLogos[key] || '';
+    relatedHtml +=
+      '<a href="distro.html#' + key + '" class="related-card">' +
+        '<div class="related-card-logo">' + rLogo + '</div>' +
+        '<h4>' + r.name + '</h4>' +
+        '<span>' + r.basedOn + '</span>' +
+      '</a>';
+  });
+
+  var html =
+    '<!-- Distro Hero -->' +
+    '<div class="distro-hero">' +
+      '<div class="distro-hero-inner">' +
+        '<div class="distro-hero-logo">' + logoHtml + '</div>' +
+        '<div class="distro-hero-info">' +
+          '<h1>' + d.name + '</h1>' +
+          '<p class="distro-subtitle">Based on ' + d.basedOn + '</p>' +
+          '<div class="distro-description">' + d.description + '</div>' +
+          '<div class="distro-hero-actions">' +
+            '<a href="' + d.website + '" target="_blank" rel="noopener" class="btn btn-primary">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
+              'Official Website' +
+            '</a>' +
+            '<a href="' + d.downloadUrl + '" target="_blank" rel="noopener" class="btn btn-secondary">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
+              'Download' +
+            '</a>' +
+          '</div>' +
+          '<div class="distro-tags">' + tagsHtml + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<!-- Details Section -->' +
+    '<div class="distro-details-section">' +
+      '<div class="details-grid">' +
+        '<!-- Distribution Details -->' +
+        '<div class="detail-column">' +
+          '<h2>Distribution Details</h2>' +
+          '<div class="detail-row"><span class="detail-label">Based on</span><span class="detail-value">' + d.basedOn + '</span></div>' +
+          '<div class="detail-row"><span class="detail-label">Origin</span><span class="detail-value">' + d.origin + '</span></div>' +
+          '<div class="detail-row"><span class="detail-label">First release</span><span class="detail-value">' + d.firstRelease + '</span></div>' +
+          '<div class="detail-row"><span class="detail-label">Release model</span><span class="detail-value">' + d.releaseModel + '</span></div>' +
+          '<div class="detail-row"><span class="detail-label">Package manager</span><span class="detail-value">' + d.packageManager + '</span></div>' +
+          '<div class="detail-row"><span class="detail-label">Difficulty</span><span class="detail-value"><span class="tag ' + diffClass + '" style="font-size:11px;padding:2px 10px">' + d.difficulty + '</span></span></div>' +
+          '<div class="detail-row"><span class="detail-label">Immutable</span><span class="detail-value">' + d.immutable + '</span></div>' +
+        '</div>' +
+
+        '<!-- Environment & Use -->' +
+        '<div class="detail-column">' +
+          '<h2>Environment &amp; Use</h2>' +
+          '<div class="detail-subtitle">Desktop Environments</div>' +
+          '<div class="env-tags">' + deTagsHtml + '</div>' +
+          '<div class="detail-subtitle">Architectures</div>' +
+          '<div class="env-tags">' + archTagsHtml + '</div>' +
+          '<div class="detail-subtitle">Use Cases</div>' +
+          '<div class="env-tags">' + useTagsHtml + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<!-- Quiz Banner -->' +
+    '<div class="quiz-banner">' +
+      '<h3>Not sure if ' + d.name + ' is right for you?</h3>' +
+      '<p>Take our quiz to find the perfect Linux distribution for your needs</p>' +
+      '<a href="#quiz-modal" class="quiz-btn" onclick="openQuiz()">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+        'Take the Quiz' +
+      '</a>' +
+    '</div>' +
+
+    '<!-- Related Distros -->' +
+    '<div class="related-section">' +
+      '<h2>Other Distributions</h2>' +
+      '<div class="related-grid">' + relatedHtml + '</div>' +
+    '</div>';
+
+  document.getElementById('distro-content').innerHTML = html;
+}
+
+function showNotFound() {
+  document.getElementById('distro-crumb').textContent = 'Not Found';
+  document.getElementById('distro-content').innerHTML =
+    '<div class="not-found">' +
+      '<h2>Distribution Not Found</h2>' +
+      '<p>The distribution you are looking for does not exist in our database.</p>' +
+      '<a href="index.html">Go back to Home</a>' +
+    '</div>';
+}
+
+// === QUIZ MODAL ===
+function openQuiz() {
+  var overlay = document.createElement('div');
+  overlay.id = 'quiz-overlay';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;';
+
+  var modal = document.createElement('div');
+  modal.style.cssText = 'background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:520px;width:100%;max-height:80vh;overflow-y:auto;';
+
+  modal.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">' +
+      '<h2 style="font-size:20px;color:var(--text);">Find Your Perfect Distro</h2>' +
+      '<button onclick="closeQuiz()" style="background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;line-height:1;">&times;</button>' +
+    '</div>' +
+    '<div id="quiz-step-1">' +
+      '<p style="font-size:14px;color:var(--text2);margin-bottom:16px;">What is your Linux experience level?</p>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(2, \'beginner\')">Complete beginner - I am new to Linux</button>' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(2, \'intermediate\')">Some experience - I have used Linux before</button>' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(2, \'advanced\')">Advanced - I am comfortable with the terminal</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="quiz-step-2" style="display:none;">' +
+      '<p style="font-size:14px;color:var(--text2);margin-bottom:16px;">What will you primarily use it for?</p>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(3, \'desktop\')">Daily desktop use</button>' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(3, \'gaming\')">Gaming</button>' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(3, \'server\')">Server / Development</button>' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizNext(3, \'creative\')">Creative work (video, design, music)</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="quiz-step-3" style="display:none;">' +
+      '<p style="font-size:14px;color:var(--text2);margin-bottom:16px;">Do you prefer stability or the latest software?</p>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizResult(\'stable\')">Stability - I want things to just work</button>' +
+        '<button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="quizResult(\'latest\')">Latest software - I want cutting-edge features</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="quiz-result" style="display:none;text-align:center;">' +
+      '<div style="font-size:48px;margin-bottom:12px;" id="quiz-result-emoji"></div>' +
+      '<h3 style="font-size:20px;margin-bottom:8px;color:var(--accent);" id="quiz-result-name"></h3>' +
+      '<p style="font-size:14px;color:var(--text2);margin-bottom:20px;" id="quiz-result-reason"></p>' +
+      '<a href="#" id="quiz-result-link" class="btn btn-primary" style="text-decoration:none;">View Distribution</a>' +
+    '</div>';
+
+  overlay.appendChild(modal);
+  overlay.onclick = function(e) { if (e.target === overlay) closeQuiz(); };
+  document.body.appendChild(overlay);
+}
+
+var quizAnswers = {};
+
+function quizNext(step, answer) {
+  if (step === 2) quizAnswers.experience = answer;
+  if (step === 3) quizAnswers.use = answer;
+
+  // Hide current step
+  document.getElementById('quiz-step-' + (step - 1)).style.display = 'none';
+  document.getElementById('quiz-step-' + step).style.display = 'block';
+}
+
+function quizResult(preference) {
+  quizAnswers.preference = preference;
+  document.getElementById('quiz-step-3').style.display = 'none';
+
+  // Simple recommendation logic
+  var rec = recommendDistro(quizAnswers);
+
+  document.getElementById('quiz-result-emoji').textContent = rec.emoji;
+  document.getElementById('quiz-result-name').textContent = rec.name;
+  document.getElementById('quiz-result-reason').textContent = rec.reason;
+  document.getElementById('quiz-result-link').href = 'distro.html#' + rec.id;
+  document.getElementById('quiz-result').style.display = 'block';
+}
+
+function recommendDistro(answers) {
+  var exp = answers.experience;
+  var use = answers.use;
+  var pref = answers.preference;
+
+  if (exp === 'beginner' && pref === 'stable') {
+    return { id: 'linux-mint', name: 'Linux Mint', emoji: '🌿', reason: 'Perfect for beginners! Linux Mint is user-friendly, stable, and feels familiar to Windows users.' };
+  }
+  if (exp === 'beginner' && pref === 'latest') {
+    return { id: 'ubuntu', name: 'Ubuntu', emoji: '🟠', reason: 'Ubuntu is the most popular desktop Linux with great community support and frequent updates.' };
+  }
+  if (exp === 'intermediate' && use === 'gaming') {
+    return { id: 'cachyos', name: 'CachyOS', emoji: '🚀', reason: 'CachyOS is optimized for gaming with performance-tuned kernels and easy GPU driver setup.' };
+  }
+  if (exp === 'intermediate' && use === 'creative') {
+    return { id: 'pop-os', name: 'Pop!_OS', emoji: '🎨', reason: 'Pop!_OS is designed for creative professionals with excellent hardware support and COSMIC desktop.' };
+  }
+  if (exp === 'intermediate' && pref === 'latest') {
+    return { id: 'fedora', name: 'Fedora', emoji: '🎩', reason: 'Fedora offers cutting-edge software with a polished GNOME experience. Great for developers.' };
+  }
+  if (exp === 'intermediate' && pref === 'stable') {
+    return { id: 'debian', name: 'Debian', emoji: '💎', reason: 'Debian is rock-solid and reliable. Perfect if you want a stable, no-surprises system.' };
+  }
+  if (exp === 'advanced' && pref === 'latest') {
+    return { id: 'arch-linux', name: 'Arch Linux', emoji: '🔺', reason: 'Arch Linux gives you full control with rolling release and the massive AUR repository.' };
+  }
+  if (exp === 'advanced' && use === 'server') {
+    return { id: 'debian', name: 'Debian', emoji: '💎', reason: 'Debian is the go-to for servers. Rock-solid stability with massive software availability.' };
+  }
+  // Default
+  return { id: 'ubuntu', name: 'Ubuntu', emoji: '🟠', reason: 'Ubuntu is a great all-round choice with excellent community support and documentation.' };
+}
+
+function closeQuiz() {
+  var overlay = document.getElementById('quiz-overlay');
+  if (overlay) overlay.remove();
+}
+
+// === Start ===
+document.addEventListener('DOMContentLoaded', init);
+
+// Handle hash changes
+window.addEventListener('hashchange', function() {
+  var distroId = window.location.hash.replace('#', '');
+  if (distroId && distroData[distroId]) {
+    renderDistro(distroId);
+  }
+});
+</script>
+
+</body>
+</html>

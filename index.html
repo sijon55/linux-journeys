@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="https://i.pinimg.com/736x/ae/ec/ad/aeecadda7de0d2bb25fec1dda99dbe1a.jpg" type="image/x-icon">
+<title>Linux Journey – Learn Linux from Beginner to Advanced</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #161616;
+  --bg-tertiary: #1e1e1e;
+  --border: #2a2a2a;
+  --text-primary: #e0e0e0;
+  --text-secondary: #999;
+  --accent: #00bfa5;
+  --accent-dark: #00897b;
+  --green: #4caf50;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+ul { list-style: none; }
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+   ═══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #444; }
+
+/* ═══════════════════════════════════════════
+   NAVBAR
+   ═══════════════════════════════════════════ */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  height: 64px;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-inner {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: opacity 0.2s;
+}
+
+.navbar-logo:hover { opacity: 0.85; }
+
+.navbar-logo .logo-icon {
+  width: 46px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+}
+.logo-icon img{
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navbar-links a {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.navbar-links a:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.navbar-links a.active {
+  color: var(--accent);
+}
+
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.mobile-menu-btn:hover { background: var(--bg-tertiary); }
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  padding: 16px;
+  z-index: 999;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-menu.open { display: flex; }
+
+.mobile-menu a {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.mobile-menu a:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+/* ═══════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════ */
+.hero {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(0,191,165,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 800px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-tux {
+  margin: 0 auto;
+  width: 200px;
+  height: 200px;
+  animation: float 3s ease-in-out infinite;
+  img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+
+.hero h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  border-top: 3px  solid var(--accent);
+  border-radius: 5px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.hero h1 span { color: var(--accent); }
+
+.hero-subtitle {
+  font-size: clamp(16px, 2.5vw, 20px);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 36px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.hero-cta:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+.hero-cta:active { transform: translateY(0); }
+
+.hero-cta svg { transition: transform 0.2s; }
+.hero-cta:hover svg { transform: translateX(3px); }
+
+/* ═══════════════════════════════════════════
+   SECTION COMMON
+   ═══════════════════════════════════════════ */
+.section {
+  padding: 80px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-alt {
+  background: var(--bg-secondary);
+}
+
+.section-alt .section {
+  /* inherits max-width */
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.section-header h2 {
+  font-size: clamp(24px, 3.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-header p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.view-all:hover { background: rgba(0,191,165,0.1); }
+
+/* ═══════════════════════════════════════════
+   COURSE CARDS
+   ═══════════════════════════════════════════ */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.course-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.course-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,191,165,0.1);
+}
+
+.course-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: rgba(0,191,165,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.course-card:hover .course-icon {
+  background: rgba(0,191,165,0.18);
+}
+
+.course-info { flex: 1; min-width: 0; }
+
+.course-info h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  transition: color 0.2s;
+}
+
+.course-card:hover .course-info h3 { color: var(--accent); }
+
+.course-info p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.course-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-beginner {
+  display: inline-block;
+  background: rgba(0,191,165,0.15);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+
+.course-time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ═══════════════════════════════════════════
+   DISTROS SECTION
+   ═══════════════════════════════════════════ */
+.distros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.distro-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  display: block;
+  cursor: pointer;
+}
+
+.distro-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.distro-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.distro-logo svg { width: 100%; height: 100%; }
+
+.distro-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  transition: color 0.2s;
+}
+
+.distro-card:hover h3 { color: var(--accent); }
+
+.distro-card p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════
+   ALTERNATIVES SECTION
+   ═══════════════════════════════════════════ */
+.alternatives-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.alt-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.alt-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+.alt-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0;
+  color: var(--accent);
+}
+
+.alt-arrow svg { width: 24px; height: 24px; }
+
+.alt-app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.alt-app-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.alt-app-icon.windows { background: rgba(0,120,212,0.15); }
+.alt-app-icon.ubuntu { background: rgba(233,84,32,0.15); }
+.alt-app-icon.ms-office { background: rgba(210,50,30,0.15); }
+.alt-app-icon.libreoffice { background: rgba(24,70,130,0.15); }
+.alt-app-icon.photoshop { background: rgba(49,100,224,0.15); }
+.alt-app-icon.gimp { background: rgba(180,120,40,0.15); }
+.alt-app-icon.outlook { background: rgba(0,120,212,0.15); }
+.alt-app-icon.thunderbird { background: rgba(0,100,220,0.15); }
+
+.alt-app-info h4 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.alt-app-info p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.alt-badge {
+  display: inline-block;
+  background: rgba(76,175,80,0.15);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+
+/* ═══════════════════════════════════════════
+   FEATURES SECTION
+   ═══════════════════════════════════════════ */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.feature-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.feature-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.feature-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  background: rgba(0,191,165,0.1);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-icon svg { width: 28px; height: 28px; color: var(--accent); }
+
+.feature-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   RESOURCES SECTION
+   ═══════════════════════════════════════════ */
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.resource-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.resource-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.resource-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(0,191,165,0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.resource-icon svg { width: 22px; height: 22px; color: var(--accent); }
+
+.resource-info h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  transition: color 0.2s;
+}
+
+.resource-card:hover .resource-info h4 { color: var(--accent); }
+
+.resource-info p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════ */
+.footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  padding: 60px 24px 32px;
+  margin-top: 0;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.footer-brand-logo .logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-brand p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+.footer-social {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.footer-social a {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.footer-social a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(0,191,165,0.08);
+}
+
+.footer-col h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+}
+
+.footer-col a {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 5px 0;
+  transition: color 0.2s;
+}
+
+.footer-col a:hover { color: var(--accent); }
+
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-bottom p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.footer-bottom a {
+  color: var(--accent);
+  transition: opacity 0.2s;
+}
+
+.footer-bottom a:hover { opacity: 0.8; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .navbar-links { display: none; }
+  .mobile-menu-btn { display: flex; }
+
+  .hero { min-height: 70vh; padding: 100px 20px 60px; }
+
+  .courses-grid { grid-template-columns: 1fr; }
+
+  .distros-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .alternatives-grid { grid-template-columns: 1fr; }
+
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .resources-grid { grid-template-columns: 1fr; }
+
+  .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+
+  .footer-bottom { flex-direction: column; text-align: center; }
+
+  .section { padding: 48px 20px; }
+}
+
+@media (max-width: 480px) {
+  .distros-grid { grid-template-columns: repeat(2, 1fr); }
+  .features-grid { grid-template-columns: 1fr; }
+
+  .course-card { flex-direction: column; gap: 12px; }
+  .course-icon { align-self: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+     ═══════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-logo">
+      <div class="logo-icon">
+        <!-- Terminal/Penguin SVG icon -->
+        <img src="telepurte-pingu.gif" alt="">
+      </div>
+      Linux Journey
+    </a>
+    <div class="navbar-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="#courses">Courses</a>
+      <a href="#about">About</a>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="#courses">Courses</a>
+  <a href="#about">About</a>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HERO SECTION
+     ═══════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <!-- Tux Penguin SVG -->
+    <div class="hero-tux">
+     <img src="swan-hack-dab.gif" alt="">
+    </div>
+
+    <h1>Learn <span>Linux</span></h1>
+    <p class="hero-subtitle">Linux Journey tutorials: from absolute beginner to advanced. Master the command line, understand permissions, manage packages, and much more.</p>
+
+    <a href="#courses" class="hero-cta">
+      Start Learning
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/>
+        <path d="M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     COURSES SECTION
+     ═══════════════════════════════════════════ -->
+<section id="courses">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h2>Learn Linux</h2>
+        <p>Linux Journey tutorials: from absolute beginner to advanced</p>
+      </div>
+      <a href="#courses" class="view-all">
+        View all
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/>
+          <path d="M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="courses-grid">
+      <!-- Course 1: Getting Started -->
+      <a href="course.html#getting-started" class="course-card">
+        <div class="course-icon">🚀</div>
+        <div class="course-info">
+          <h3>Getting Started</h3>
+          <p>Take your first steps in Linux. Learn what Linux is, how to install it, and get comfortable with the basic concepts.</p>
+          <div class="course-meta">
+            <span class="badge-beginner">beginner</span>
+            <span class="course-time">55 min</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Course 2: The Command Line -->
+      <a href="course.html#command-line" class="course-card">
+        <div class="course-icon">⌨️</div>
+        <div class="course-info">
+          <h3>The Command Line</h3>
+          <p>Master the essential command-line tools every Linux user needs. Navigate files, manage directories, and run commands with confidence.</p>
+          <div class="course-meta">
+            <span class="badge-beginner">beginner</span>
+            <span class="course-time">95 min</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Course 3: Text Fu -->
+      <a href="course.html#text-fu" class="course-card">
+        <div class="course-icon">📝</div>
+        <div class="course-info">
+          <h3>Text Fu</h3>
+          <p>Learn to work with text files using powerful Linux tools like grep, sed, and awk to search, filter, and transform data.</p>
+          <div class="course-meta">
+            <span class="badge-beginner">beginner</span>
+            <span class="course-time">80 min</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Course 4: User Management -->
+      <a href="course.html#user-management" class="course-card">
+        <div class="course-icon">👤</div>
+        <div class="course-info">
+          <h3>User Management</h3>
+          <p>Learn how to create, manage, and secure user accounts and groups on a Linux system.</p>
+          <div class="course-meta">
+            <span class="badge-beginner">beginner</span>
+            <span class="course-time">30 min</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Course 5: Permissions -->
+      <a href="course.html#permissions" class="course-card">
+        <div class="course-icon">🔒</div>
+        <div class="course-info">
+          <h3>Permissions</h3>
+          <p>Understand Linux file permissions, ownership, and special permission bits to keep your system secure.</p>
+          <div class="course-meta">
+            <span class="badge-beginner">beginner</span>
+            <span class="course-time">40 min</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Course 6: Packages -->
+      <a href="course.html#packages" class="course-card">
+        <div class="course-icon">📦</div>
+        <div class="course-info">
+          <h3>Packages</h3>
+          <p>Learn to install, update, and remove software using Linux package managers across different distributions.</p>
+          <div class="course-meta">
+            <span class="badge-beginner">beginner</span>
+            <span class="course-time">35 min</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     POPULAR DISTRIBUTIONS SECTION
+     ═══════════════════════════════════════════ -->
+<section class="section-alt" id="distributions">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h2>Popular Distributions</h2>
+        <p>The most popular Linux distros right now</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <span style="font-size:13px;color:var(--text-secondary);">Not sure? <a href="#" onclick="openDistroQuiz();return false;" style="color:var(--accent);text-decoration:none;font-weight:600;">Take the quiz</a></span>
+        <a href="#distributions" class="view-all" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;">View all</a>
+      </div>
+    </div>
+
+    <div class="distros-grid">
+      <!-- CachyOS -->
+      <a href="distro.html#cachyos" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#1a9e8f"/>
+            <text x="50" y="62" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="42" font-weight="700">C</text>
+            <circle cx="30" cy="30" r="6" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="70" cy="30" r="6" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="50" cy="78" r="6" fill="rgba(255,255,255,0.4)"/>
+          </svg>
+        </div>
+        <h3>CachyOS</h3>
+      </a>
+
+      <!-- Linux Mint -->
+      <a href="distro.html#linux-mint" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#87CF3E"/>
+            <path d="M30 30 L30 65 C30 70 34 74 40 74 L60 74 C66 74 70 70 70 65 L70 42 C70 38 66 34 62 34 L54 34 L54 58 C54 62 52 64 48 64 L42 64 C38 64 36 62 36 58 L36 38 C36 34 40 30 44 30 Z" fill="#fff"/>
+          </svg>
+        </div>
+        <h3>Linux Mint</h3>
+      </a>
+
+      <!-- Arch Linux -->
+      <a href="distro.html#arch-linux" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#1793D1"/>
+            <path d="M50 18 L38 52 L44 52 L50 34 L56 52 L62 52 Z" fill="#fff"/>
+            <path d="M36 56 L50 82 L64 56 L58 56 L50 72 L42 56 Z" fill="#fff"/>
+          </svg>
+        </div>
+        <h3>Arch Linux</h3>
+      </a>
+
+      <!-- Debian -->
+      <a href="distro.html#debian" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#A80030"/>
+            <path d="M55 25 C42 25 32 36 32 50 C32 64 42 75 55 75 C60 75 65 73 69 69 L69 69 C65 74 59 77 52 77 C38 77 28 65 28 50 C28 35 38 23 52 23 C59 23 64 25 68 29 L68 29 C64 26 60 25 55 25 Z" fill="#fff"/>
+            <path d="M62 35 L62 65 L58 65 L58 41 L50 65 L46 65 L38 41 L38 65 L34 65 L34 35 L40 35 L48 58 L56 35 Z" fill="#fff"/>
+          </svg>
+        </div>
+        <h3>Debian</h3>
+      </a>
+
+      <!-- Fedora -->
+      <a href="distro.html#fedora" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#3C6EB4"/>
+            <path d="M50 20 C35 20 22 33 22 48 C22 60 30 72 42 76 L42 62 C36 60 32 54 32 48 C32 38 40 28 50 28 C60 28 68 38 68 48 C68 54 64 60 58 62 L58 76 C70 72 78 60 78 48 C78 33 65 20 50 20 Z" fill="#fff"/>
+            <circle cx="50" cy="48" r="8" fill="#fff"/>
+          </svg>
+        </div>
+        <h3>Fedora</h3>
+      </a>
+
+      <!-- Ubuntu -->
+      <a href="distro.html#ubuntu" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#E95420"/>
+            <circle cx="50" cy="22" r="10" fill="#fff"/>
+            <circle cx="24" cy="65" r="10" fill="#fff"/>
+            <circle cx="76" cy="65" r="10" fill="#fff"/>
+            <circle cx="50" cy="22" r="5" fill="#E95420"/>
+            <circle cx="24" cy="65" r="5" fill="#E95420"/>
+            <circle cx="76" cy="65" r="5" fill="#E95420"/>
+            <line x1="50" y1="32" x2="24" y2="55" stroke="#fff" stroke-width="4"/>
+            <line x1="50" y1="32" x2="76" y2="55" stroke="#fff" stroke-width="4"/>
+            <line x1="24" y1="65" x2="76" y2="65" stroke="#fff" stroke-width="4"/>
+          </svg>
+        </div>
+        <h3>Ubuntu</h3>
+      </a>
+
+      <!-- Pop!_OS -->
+      <a href="distro.html#pop-os" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#48B9C7"/>
+            <text x="50" y="44" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="28" font-weight="700">Pop!</text>
+            <text x="50" y="72" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-family="Inter,sans-serif" font-size="18" font-weight="600">_OS</text>
+          </svg>
+        </div>
+        <h3>Pop!_OS</h3>
+      </a>
+
+      <!-- Manjaro -->
+      <a href="distro.html#arch-linux" class="distro-card" style="text-decoration:none;">
+        <div class="distro-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="5" width="90" height="90" rx="18" fill="#35BF5C"/>
+            <rect x="25" y="30" width="14" height="40" rx="2" fill="#fff"/>
+            <rect x="43" y="44" width="14" height="26" rx="2" fill="#fff"/>
+            <rect x="61" y="30" width="14" height="40" rx="2" fill="#fff"/>
+          </svg>
+        </div>
+        <h3>Manjaro</h3>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Distro Quiz Modal -->
+<div id="distro-quiz-overlay" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;">
+  <div id="distro-quiz-modal" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:520px;width:100%;max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h2 style="font-size:20px;color:var(--text-primary);">Find Your Perfect Distro</h2>
+      <button onclick="closeDistroQuiz()" style="background:none;border:none;color:var(--text-secondary);font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+    </div>
+    <div id="dq-step-1">
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">What is your Linux experience level?</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button onclick="dqNext(2,'beginner')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:all 0.2s;">🌱 Complete beginner — I am new to Linux</button>
+        <button onclick="dqNext(2,'intermediate')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:all 0.2s;">⚙️ Some experience — I have used Linux before</button>
+        <button onclick="dqNext(2,'advanced')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:all 0.2s;">🖥️ Advanced — I am comfortable with the terminal</button>
+      </div>
+    </div>
+    <div id="dq-step-2" style="display:none;">
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">What will you primarily use it for?</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button onclick="dqNext(3,'desktop')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;">💻 Daily desktop use</button>
+        <button onclick="dqNext(3,'gaming')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;">🎮 Gaming</button>
+        <button onclick="dqNext(3,'server')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;">🖥️ Server / Development</button>
+        <button onclick="dqNext(3,'creative')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;">🎨 Creative work (video, design, music)</button>
+      </div>
+    </div>
+    <div id="dq-step-3" style="display:none;">
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">Do you prefer stability or the latest software?</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button onclick="dqResult('stable')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;">🛡️ Stability — I want things to just work</button>
+        <button onclick="dqResult('latest')" style="padding:12px 20px;border-radius:8px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;">🚀 Latest software — I want cutting-edge features</button>
+      </div>
+    </div>
+    <div id="dq-result" style="display:none;text-align:center;">
+      <div style="font-size:56px;margin-bottom:12px;" id="dq-result-emoji"></div>
+      <h3 style="font-size:22px;margin-bottom:8px;color:var(--accent);" id="dq-result-name"></h3>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:24px;line-height:1.6;" id="dq-result-reason"></p>
+      <a href="#" id="dq-result-link" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:8px;background:linear-gradient(135deg,#00897b,#00bfa5);color:#fff;text-decoration:none;font-size:14px;font-weight:600;">View Distribution</a>
+    </div>
+  </div>
+</div>
+
+<script>
+var dqAnswers = {};
+function openDistroQuiz() {
+  dqAnswers = {};
+  document.getElementById('dq-step-1').style.display = 'block';
+  document.getElementById('dq-step-2').style.display = 'none';
+  document.getElementById('dq-step-3').style.display = 'none';
+  document.getElementById('dq-result').style.display = 'none';
+  document.getElementById('distro-quiz-overlay').style.display = 'flex';
+}
+function closeDistroQuiz() {
+  document.getElementById('distro-quiz-overlay').style.display = 'none';
+}
+document.getElementById('distro-quiz-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeDistroQuiz();
+});
+function dqNext(step, answer) {
+  if (step === 2) dqAnswers.experience = answer;
+  if (step === 3) dqAnswers.use = answer;
+  document.getElementById('dq-step-' + (step-1)).style.display = 'none';
+  document.getElementById('dq-step-' + step).style.display = 'block';
+}
+function dqResult(pref) {
+  dqAnswers.preference = pref;
+  document.getElementById('dq-step-3').style.display = 'none';
+  var rec = dqRecommend(dqAnswers);
+  document.getElementById('dq-result-emoji').textContent = rec.emoji;
+  document.getElementById('dq-result-name').textContent = rec.name;
+  document.getElementById('dq-result-reason').textContent = rec.reason;
+  document.getElementById('dq-result-link').href = 'distro.html#' + rec.id;
+  document.getElementById('dq-result').style.display = 'block';
+}
+function dqRecommend(a) {
+  if (a.experience === 'beginner' && a.preference === 'stable') return {id:'linux-mint',name:'Linux Mint',emoji:'🌿',reason:'Perfect for beginners! Linux Mint is user-friendly, stable, and feels familiar to Windows users.'};
+  if (a.experience === 'beginner' && a.preference === 'latest') return {id:'ubuntu',name:'Ubuntu',emoji:'🟠',reason:'Ubuntu is the most popular desktop Linux with great community support and frequent updates.'};
+  if (a.experience === 'intermediate' && a.use === 'gaming') return {id:'cachyos',name:'CachyOS',emoji:'🚀',reason:'CachyOS is optimized for gaming with performance-tuned kernels and easy GPU driver setup.'};
+  if (a.experience === 'intermediate' && a.use === 'creative') return {id:'pop-os',name:'Pop!_OS',emoji:'🎨',reason:'Pop!_OS is designed for creative professionals with excellent hardware support and COSMIC desktop.'};
+  if (a.experience === 'intermediate' && a.preference === 'latest') return {id:'fedora',name:'Fedora',emoji:'🎩',reason:'Fedora offers cutting-edge software with a polished GNOME experience. Great for developers.'};
+  if (a.experience === 'intermediate' && a.preference === 'stable') return {id:'debian',name:'Debian',emoji:'💎',reason:'Debian is rock-solid and reliable. Perfect if you want a stable, no-surprises system.'};
+  if (a.experience === 'advanced' && a.preference === 'latest') return {id:'arch-linux',name:'Arch Linux',emoji:'🔺',reason:'Arch Linux gives you full control with rolling release and the massive AUR repository.'};
+  if (a.experience === 'advanced' && a.use === 'server') return {id:'debian',name:'Debian',emoji:'💎',reason:'Debian is the go-to for servers. Rock-solid stability with massive software availability.'};
+  return {id:'ubuntu',name:'Ubuntu',emoji:'🟠',reason:'Ubuntu is a great all-round choice with excellent community support and documentation.'};
+}
+</script>
+
+<!-- ═══════════════════════════════════════════
+     TOP LINUX ALTERNATIVES SECTION
+     ═══════════════════════════════════════════ -->
+<section>
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h2>Top Linux Alternatives</h2>
+        <p>Switch to open-source replacements for popular software</p>
+      </div>
+    </div>
+
+    <div class="alternatives-grid">
+      <!-- Windows → Ubuntu -->
+      <div class="alt-card">
+        <div class="alt-app">
+          <div class="alt-app-icon windows">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="1" y="1" width="10" height="10" fill="#0078D4" rx="1"/>
+              <rect x="13" y="1" width="10" height="10" fill="#0078D4" rx="1"/>
+              <rect x="1" y="13" width="10" height="10" fill="#0078D4" rx="1"/>
+              <rect x="13" y="13" width="10" height="10" fill="#0078D4" rx="1"/>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>Windows</h4>
+            <p>Proprietary OS by Microsoft</p>
+          </div>
+        </div>
+        <div class="alt-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M19 12l-7 7-7-7"/>
+          </svg>
+        </div>
+        <div class="alt-app">
+          <div class="alt-app-icon ubuntu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#E95420"/>
+              <circle cx="12" cy="6" r="2.5" fill="#fff"/>
+              <circle cx="6.5" cy="15" r="2.5" fill="#fff"/>
+              <circle cx="17.5" cy="15" r="2.5" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>Ubuntu</h4>
+            <p>Free, open-source Linux OS</p>
+          </div>
+        </div>
+        <span class="alt-badge">Free &amp; Open Source</span>
+      </div>
+
+      <!-- Microsoft Office → LibreOffice -->
+      <div class="alt-card">
+        <div class="alt-app">
+          <div class="alt-app-icon ms-office">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="8" height="8" fill="#D2322E" rx="1"/>
+              <rect x="13" y="3" width="8" height="8" fill="#1E88E5" rx="1"/>
+              <rect x="3" y="13" width="8" height="8" fill="#1E88E5" rx="1"/>
+              <rect x="13" y="13" width="8" height="8" fill="#43A047" rx="1"/>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>Microsoft Office</h4>
+            <p>Proprietary office suite</p>
+          </div>
+        </div>
+        <div class="alt-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M19 12l-7 7-7-7"/>
+          </svg>
+        </div>
+        <div class="alt-app">
+          <div class="alt-app-icon libreoffice">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#184682"/>
+              <path d="M7 7h6l5 5v6H7V7z" fill="#fff"/>
+              <path d="M13 7v5h5" fill="none" stroke="#184682" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>LibreOffice</h4>
+            <p>Full-featured office suite</p>
+          </div>
+        </div>
+        <span class="alt-badge">Free &amp; Open Source</span>
+      </div>
+
+      <!-- Photoshop → GIMP -->
+      <div class="alt-card">
+        <div class="alt-app">
+          <div class="alt-app-icon photoshop">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="3" fill="#3164E4"/>
+              <text x="6" y="17" font-size="11" fill="#fff" font-weight="700" font-family="Inter,sans-serif">Ps</text>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>Photoshop</h4>
+            <p>Professional image editor</p>
+          </div>
+        </div>
+        <div class="alt-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M19 12l-7 7-7-7"/>
+          </svg>
+        </div>
+        <div class="alt-app">
+          <div class="alt-app-icon gimp">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#B47828"/>
+              <text x="6" y="17" font-size="10" fill="#fff" font-weight="700" font-family="Inter,sans-serif">Gi</text>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>GIMP</h4>
+            <p>GNU Image Manipulation Program</p>
+          </div>
+        </div>
+        <span class="alt-badge">Free &amp; Open Source</span>
+      </div>
+
+      <!-- Outlook → Thunderbird -->
+      <div class="alt-card">
+        <div class="alt-app">
+          <div class="alt-app-icon outlook">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="3" fill="#0078D4"/>
+              <text x="5" y="17" font-size="10" fill="#fff" font-weight="700" font-family="Inter,sans-serif">Ou</text>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>Outlook</h4>
+            <p>Microsoft email client</p>
+          </div>
+        </div>
+        <div class="alt-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M19 12l-7 7-7-7"/>
+          </svg>
+        </div>
+        <div class="alt-app">
+          <div class="alt-app-icon thunderbird">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#0064DC"/>
+              <text x="5" y="17" font-size="10" fill="#fff" font-weight="700" font-family="Inter,sans-serif">Tb</text>
+            </svg>
+          </div>
+          <div class="alt-app-info">
+            <h4>Thunderbird</h4>
+            <p>Free, powerful email client</p>
+          </div>
+        </div>
+        <span class="alt-badge">Free &amp; Open Source</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FEATURE CARDS SECTION
+     ═══════════════════════════════════════════ -->
+<section class="section-alt">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h2>Why Linux Journey?</h2>
+        <p>Features that make learning Linux fun and effective</p>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <!-- Interactive Lessons -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <h3>Interactive Lessons</h3>
+        <p>Learn by doing with hands-on, step-by-step tutorials that guide you through each concept with clear explanations and real examples.</p>
+      </div>
+
+      <!-- Real Terminal Practice -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+        </div>
+        <h3>Real Terminal Practice</h3>
+        <p>Practice real Linux commands in a safe environment. Build muscle memory with actual terminal exercises that reinforce what you learn.</p>
+      </div>
+
+      <!-- Progress Tracking -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <h3>Progress Tracking</h3>
+        <p>Track your learning journey with built-in progress indicators. Pick up right where you left off and see how far you've come.</p>
+      </div>
+
+      <!-- Community Driven -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <h3>Community Driven</h3>
+        <p>Join a thriving community of Linux enthusiasts. Contribute, share knowledge, and learn together with fellow learners worldwide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     MORE RESOURCES SECTION
+     ═══════════════════════════════════════════ -->
+<section id="about">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h2>More Resources</h2>
+        <p>Essential references for your Linux journey</p>
+      </div>
+    </div>
+
+    <div class="resources-grid">
+      <!-- Linux Documentation Project -->
+      <a href="https://tldp.org" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <div class="resource-info">
+          <h4>Linux Documentation Project</h4>
+          <p>Comprehensive guides and HOWTOs for Linux system administration and usage.</p>
+        </div>
+      </a>
+
+      <!-- Arch Wiki -->
+      <a href="https://wiki.archlinux.org" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <div class="resource-info">
+          <h4>Arch Wiki</h4>
+          <p>The best Linux documentation resource, useful for all distributions, not just Arch.</p>
+        </div>
+      </a>
+
+      <!-- Ubuntu Forums -->
+      <a href="https://ubuntuforums.org" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div class="resource-info">
+          <h4>Ubuntu Forums</h4>
+          <p>Active community forums with solutions to thousands of common Linux questions.</p>
+        </div>
+      </a>
+
+      <!-- Stack Overflow -->
+      <a href="https://stackoverflow.com/questions/tagged/linux" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <div class="resource-info">
+          <h4>Stack Overflow</h4>
+          <p>The largest Q&amp;A community for developers. Great for Linux programming questions.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <!-- Brand -->
+      <div class="footer-brand">
+        <div class="footer-brand-logo">
+          <div class="logo-icon">
+            <img src="swan-hack-dab.gif" alt="">
+          </div>
+          Linux Journey
+        </div>
+        <p>Your home for everything Linux. Learn, practice, and master Linux from the ground up with our free interactive tutorials.</p>
+        <div class="footer-social">
+          <!-- GitHub -->
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </a>
+          <!-- Twitter / X -->
+          <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </a>
+          <!-- Discord -->
+          <a href="https://discord.com" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/>
+            </svg>
+          </a>
+          <!-- Reddit -->
+          <a href="https://reddit.com" target="_blank" rel="noopener noreferrer" aria-label="Reddit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Courses -->
+      <div class="footer-col">
+        <h4>Courses</h4>
+        <a href="course.html#getting-started">Getting Started</a>
+        <a href="course.html#command-line">The Command Line</a>
+        <a href="course.html#text-fu">Text Fu</a>
+        <a href="course.html#user-management">User Management</a>
+        <a href="course.html#permissions">Permissions</a>
+        <a href="course.html#packages">Packages</a>
+      </div>
+
+      <!-- Resources -->
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="https://tldp.org" target="_blank" rel="noopener noreferrer">Linux Documentation</a>
+        <a href="https://wiki.archlinux.org" target="_blank" rel="noopener noreferrer">Arch Wiki</a>
+        <a href="https://ubuntuforums.org" target="_blank" rel="noopener noreferrer">Ubuntu Forums</a>
+        <a href="https://stackoverflow.com/questions/tagged/linux" target="_blank" rel="noopener noreferrer">Stack Overflow</a>
+      </div>
+
+      <!-- Community -->
+      <div class="footer-col">
+        <h4>Community</h4>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://discord.com" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://reddit.com/r/linux" target="_blank" rel="noopener noreferrer">Reddit</a>
+        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">Twitter</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Linux Journey. Made with &#10084;&#65039; for the Linux community.</p>
+      <p>Tutorial content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════ -->
+<script>
+(function() {
+  'use strict';
+
+  // Mobile menu toggle
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+
+  menuBtn.addEventListener('click', function() {
+    mobileMenu.classList.toggle('open');
+  });
+
+  // Close mobile menu when clicking a link
+  var mobileLinks = mobileMenu.querySelectorAll('a');
+  mobileLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  // Close mobile menu when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!mobileMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+      mobileMenu.classList.remove('open');
+    }
+  });
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+    anchor.addEventListener('click', function(e) {
+      var targetId = this.getAttribute('href');
+      if (targetId === '#') return;
+      var target = document.querySelector(targetId);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Navbar background on scroll
+  var navbar = document.querySelector('.navbar');
+  window.addEventListener('scroll', function() {
+    if (window.scrollY > 10) {
+      navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.3)';
+    } else {
+      navbar.style.boxShadow = 'none';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Journey - Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --bg4: #252525;
+    --border: #2a2a2a;
+    --text: #e0e0e0;
+    --text2: #999;
+    --text3: #666;
+    --accent: #00bfa5;
+    --accent2: #00897b;
+    --green: #4caf50;
+    --red: #f44336;
+    --yellow: #ffc107;
+    --blue: #2196f3;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* === NAVBAR === */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .navbar-brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--text);
+  }
+
+  .navbar-brand svg { width: 28px; height: 28px; }
+
+  .navbar-brand span {
+    font-size: 18px; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #26c6da);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .navbar-links { display: flex; align-items: center; gap: 20px; }
+
+  .navbar-links a {
+    color: var(--text2); text-decoration: none; font-size: 14px;
+    font-weight: 500; transition: color 0.2s;
+  }
+  .navbar-links a:hover { color: var(--accent); }
+
+  /* === BACK BAR === */
+  .back-bar {
+    position: fixed; top: 60px; left: 0; right: 0; z-index: 999;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .back-bar a {
+    color: var(--accent); text-decoration: none; font-size: 14px;
+    font-weight: 500; display: flex; align-items: center; gap: 6px;
+    transition: opacity 0.2s;
+  }
+  .back-bar a:hover { opacity: 0.8; }
+
+  .back-bar .separator { color: var(--text3); font-size: 12px; }
+
+  .back-bar .course-crumb {
+    color: var(--text2); font-size: 14px; font-weight: 500;
+  }
+
+  /* === COURSE HEADER === */
+  .course-header {
+    margin-top: 108px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px;
+  }
+
+  .course-header-inner {
+    max-width: 900px; margin: 0 auto;
+  }
+
+  .course-header-top {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+  }
+
+  .course-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+
+  .course-header-info h1 {
+    font-size: 22px; font-weight: 700; color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .course-header-info .course-meta {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; color: var(--text2);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .badge-beginner { background: rgba(76,175,80,0.15); color: var(--green); }
+  .badge-intermediate { background: rgba(255,193,7,0.15); color: var(--yellow); }
+  .badge-advanced { background: rgba(244,67,54,0.15); color: var(--red); }
+
+  .course-description {
+    font-size: 14px; color: var(--text2); line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Progress bar */
+  .progress-container {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .progress-bar-outer {
+    flex: 1; height: 8px; background: var(--bg4);
+    border-radius: 4px; overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 4px; transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 12px; font-weight: 600; color: var(--text2);
+    white-space: nowrap; min-width: 40px; text-align: right;
+  }
+
+  /* === MAIN LAYOUT === */
+  .course-layout {
+    display: flex;
+    max-width: 1600px;
+    margin: 0 auto;
+    min-height: calc(100vh - 108px);
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    padding: 24px 0;
+    position: sticky;
+    top: 108px;
+    height: calc(100vh - 108px);
+    overflow-y: auto;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text3);
+    padding: 0 20px; margin-bottom: 12px;
+  }
+
+  .lesson-list { list-style: none; }
+
+  .lesson-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+
+  .lesson-item:hover {
+    background: var(--bg2);
+  }
+
+  .lesson-item.active {
+    background: var(--bg2);
+    border-left-color: var(--accent);
+  }
+
+  .lesson-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .lesson-item.completed .lesson-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .lesson-check svg { width: 12px; height: 12px; opacity: 0; transition: opacity 0.2s; }
+  .lesson-item.completed .lesson-check svg { opacity: 1; }
+
+  .lesson-number {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    min-width: 18px;
+  }
+
+  .lesson-title-text {
+    font-size: 14px; font-weight: 500; color: var(--text2);
+    flex: 1;
+    transition: color 0.2s;
+  }
+
+  .lesson-item.active .lesson-title-text { color: var(--accent); }
+  .lesson-item.completed .lesson-title-text { color: var(--text2); text-decoration: line-through; text-decoration-color: var(--text3); }
+
+  /* === MAIN CONTENT WRAPPER (lesson + terminal) === */
+  .main-content-wrapper {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+  }
+
+  /* === CONTENT AREA === */
+  .content-area {
+    flex: 1;
+    padding: 32px 40px 80px;
+    min-width: 0;
+    max-width: 800px;
+  }
+
+  .content-area h2 {
+    font-size: 22px; font-weight: 700; color: var(--text);
+    margin: 28px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .content-area h2:first-child { margin-top: 0; }
+
+  .content-area h3 {
+    font-size: 18px; font-weight: 600; color: var(--text);
+    margin: 22px 0 10px;
+  }
+
+  .content-area p {
+    font-size: 15px; line-height: 1.8; color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .content-area strong { color: var(--accent); font-weight: 600; }
+
+  .content-area code {
+    background: var(--bg3);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    color: #f07178;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 18px 0;
+    overflow: hidden;
+  }
+
+  .code-block pre {
+    padding: 18px 22px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .code-block code {
+    background: none; padding: 0; color: #c3e88d;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  }
+
+  /* Pro tips */
+  .pro-tip {
+    background: rgba(0,191,165,0.08);
+    border: 1px solid rgba(0,191,165,0.2);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 18px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .pro-tip strong { color: var(--accent); }
+
+  /* Important notes */
+  .important {
+    background: rgba(244,67,54,0.08);
+    border: 1px solid rgba(244,67,54,0.2);
+    border-left: 4px solid var(--red);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 18px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .important strong { color: var(--red); }
+
+  /* Tables */
+  .content-area table {
+    width: 100%; border-collapse: collapse; margin: 14px 0;
+    font-size: 14px;
+  }
+
+  .content-area th {
+    background: var(--bg3); padding: 10px 14px; text-align: left;
+    font-weight: 600; color: var(--text); border: 1px solid var(--border);
+  }
+
+  .content-area td {
+    padding: 10px 14px; border: 1px solid var(--border); color: var(--text2);
+  }
+
+  .content-area ul, .content-area ol {
+    margin: 14px 0 14px 24px;
+    font-size: 15px; line-height: 1.8; color: var(--text);
+  }
+
+  .content-area li { margin-bottom: 6px; }
+
+  /* === NAV BUTTONS === */
+  .lesson-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-nav {
+    background: var(--bg3);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; border-color: var(--border); color: var(--text2); }
+
+  .btn-complete {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+  }
+  .btn-complete:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-completed {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-completed:hover { opacity: 0.9; }
+
+  /* === COFFEE BAR === */
+  .coffee-bar {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 20px 32px;
+    text-align: center;
+  }
+
+  .coffee-bar p {
+    font-size: 14px; color: var(--text2); margin-bottom: 12px;
+  }
+
+  .coffee-bar a {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg3); color: var(--accent);
+    padding: 8px 20px; border-radius: 8px;
+    text-decoration: none; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .coffee-bar a:hover { border-color: var(--accent); }
+
+  /* === FOOTER === */
+  .footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 32px;
+    text-align: center;
+  }
+
+  .footer p {
+    font-size: 13px; color: var(--text3);
+  }
+
+  .footer a { color: var(--accent); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* === TOAST === */
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    z-index: 9999;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .toast {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    max-width: 360px;
+  }
+
+  .toast.undo { border-left-color: var(--yellow); }
+
+  .toast-icon { font-size: 18px; }
+
+  .toast-btn {
+    margin-left: auto;
+    background: none; border: 1px solid var(--border);
+    color: var(--accent); padding: 4px 12px;
+    border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .toast-btn:hover { background: var(--bg4); }
+
+  @keyframes slideIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100px); opacity: 0; }
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed; left: -300px; top: 108px;
+      z-index: 998; transition: left 0.3s;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+    }
+    .sidebar.open { left: 0; }
+
+    .sidebar-toggle {
+      display: flex !important;
+    }
+
+    .content-area { padding: 24px 20px 80px; max-width: 100%; }
+
+    .terminal-panel { display: none !important; }
+    .terminal-panel.mobile-visible { display: flex !important; position: fixed; bottom: 0; left: 0; right: 0; top: auto; height: 50vh; z-index: 900; border-radius: 16px 16px 0 0; border-bottom: none; }
+
+    .terminal-fab { display: flex !important; }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed; top: 108px; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); z-index: 997;
+    }
+    .sidebar-overlay.show { display: block; }
+  }
+
+  @media (min-width: 901px) {
+    .sidebar-toggle { display: none !important; }
+    .sidebar-overlay { display: none !important; }
+  }
+
+  .sidebar-toggle {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); width: 40px; height: 40px;
+    border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+  }
+  .sidebar-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Loading state */
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 400px; font-size: 18px; color: var(--text2);
+  }
+
+  .loading::after {
+    content: ''; width: 24px; height: 24px;
+    border: 3px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    margin-left: 12px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Course not found */
+  .course-not-found {
+    text-align: center; padding: 80px 20px;
+  }
+
+  .course-not-found h2 {
+    font-size: 24px; color: var(--text); margin-bottom: 12px;
+    border: none; padding: 0;
+  }
+
+  .course-not-found p {
+    color: var(--text2); margin-bottom: 24px;
+  }
+
+  .course-not-found a {
+    color: var(--accent); text-decoration: none; font-weight: 600;
+  }
+
+  /* All complete celebration */
+  .celebration {
+    text-align: center; padding: 40px 20px;
+    animation: fadeInUp 0.5s ease;
+  }
+
+  .celebration .emoji { font-size: 64px; margin-bottom: 16px; }
+  .celebration h3 { font-size: 22px; margin-bottom: 8px; }
+  .celebration p { color: var(--text2); }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === TERMINAL PANEL === */
+  .terminal-panel {
+    width: 420px;
+    min-width: 320px;
+    border-left: 1px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 108px;
+    height: calc(100vh - 108px);
+  }
+
+  .terminal-panel.collapsed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-left: none;
+  }
+
+  .terminal-header {
+    padding: 10px 14px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .terminal-header-left {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .terminal-dots {
+    display: flex; gap: 6px;
+  }
+
+  .terminal-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  .terminal-dot.red { background: #ff5f57; }
+  .terminal-dot.yellow { background: #febc2e; }
+  .terminal-dot.green { background: #28c840; }
+
+  .terminal-label {
+    font-size: 12px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .terminal-header-actions {
+    display: flex; gap: 6px;
+  }
+
+  .terminal-header-btn {
+    background: none; border: 1px solid var(--border); color: var(--text3);
+    width: 26px; height: 26px; border-radius: 6px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; transition: all 0.2s;
+  }
+  .terminal-header-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .terminal-body {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    background: #0a0a0a;
+  }
+
+  .terminal-body::-webkit-scrollbar { width: 4px; }
+  .terminal-body::-webkit-scrollbar-track { background: transparent; }
+  .terminal-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .terminal-line { margin-bottom: 2px; white-space: pre-wrap; word-break: break-all; }
+
+  .terminal-line .prompt { color: #4caf50; font-weight: 600; }
+  .terminal-line .cmd { color: #e0e0e0; }
+  .terminal-line .output { color: #b0b0b0; }
+  .terminal-line .error { color: #f44336; }
+  .terminal-line .info { color: #00bfa5; }
+  .terminal-line .dir { color: #2196f3; font-weight: 600; }
+  .terminal-line .highlight { color: #ffc107; }
+
+  .terminal-input-line {
+    display: flex;
+    align-items: center;
+    margin-top: 2px;
+  }
+
+  .terminal-input-line .prompt { color: #4caf50; font-weight: 600; white-space: nowrap; }
+
+  .terminal-input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: #e0e0e0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    outline: none;
+    caret-color: #4caf50;
+    margin-left: 4px;
+  }
+
+  .terminal-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: #4caf50;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* Terminal FAB for mobile */
+  .terminal-fab {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    border: none; cursor: pointer;
+    align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    z-index: 899;
+    transition: transform 0.2s;
+  }
+  .terminal-fab:hover { transform: scale(1.1); }
+
+  /* Toggle button in content area */
+  .terminal-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--accent); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .terminal-toggle-btn:hover { border-color: var(--accent); background: var(--bg4); }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
+      <polyline points="4 17 10 11 4 5"></polyline>
+      <line x1="12" y1="19" x2="20" y2="19"></line>
+    </svg>
+    <span>Linux Journey</span>
+  </a>
+  <div class="navbar-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#courses">Courses</a>
+    <a href="index.html#about">About</a>
+  </div>
+</nav>
+
+<!-- Back Bar -->
+<div class="back-bar">
+  <a href="index.html#courses">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    All Courses
+  </a>
+  <span class="separator">/</span>
+  <span class="course-crumb" id="course-crumb">Loading...</span>
+</div>
+
+<!-- Course Header -->
+<div class="course-header" id="course-header">
+  <div class="course-header-inner">
+    <div class="course-header-top">
+      <div class="course-icon" id="course-icon">🐧</div>
+      <div class="course-header-info">
+        <h1 id="course-title">Loading...</h1>
+        <div class="course-meta">
+          <span class="badge badge-beginner" id="course-badge">beginner</span>
+          <span id="course-time">0 min</span>
+          <span id="course-lesson-count">0 lessons</span>
+        </div>
+      </div>
+    </div>
+    <p class="course-description" id="course-description">Loading course content...</p>
+    <div class="progress-container">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progress-bar"></div>
+      </div>
+      <span class="progress-text" id="progress-text">0%</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="course-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">Lessons</div>
+    <ul class="lesson-list" id="lesson-list">
+      <!-- Populated by JS -->
+    </ul>
+  </aside>
+
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Main Content Wrapper (lesson + terminal) -->
+  <div class="main-content-wrapper">
+    <!-- Content Area -->
+    <main class="content-area">
+      <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle lesson list">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <button class="terminal-toggle-btn" id="terminal-toggle-btn" onclick="toggleTerminal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        Practice Terminal
+      </button>
+      <div id="lesson-content">
+        <div class="loading">Loading lesson</div>
+      </div>
+      <div class="lesson-nav" id="lesson-nav">
+        <button class="btn btn-nav" id="btn-prev" onclick="navigateLesson(-1)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Previous
+        </button>
+        <button class="btn btn-complete" id="btn-complete" onclick="toggleComplete()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Mark Complete
+        </button>
+        <button class="btn btn-nav" id="btn-next" onclick="navigateLesson(1)">
+          Next
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Practice Terminal Panel -->
+    <div class="terminal-panel" id="terminal-panel">
+      <div class="terminal-header">
+        <div class="terminal-header-left">
+          <div class="terminal-dots">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+          </div>
+          <span class="terminal-label">Practice Terminal</span>
+        </div>
+        <div class="terminal-header-actions">
+          <button class="terminal-header-btn" onclick="clearTerminal()" title="Clear terminal">✕</button>
+          <button class="terminal-header-btn" onclick="toggleTerminal()" title="Hide terminal">↑</button>
+        </div>
+      </div>
+      <div class="terminal-body" id="terminal-body" onclick="focusTerminal()">
+        <!-- Terminal output -->
+      </div>
+      <div style="padding:8px 12px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;">
+        <div class="terminal-input-line">
+          <span class="prompt" id="terminal-prompt">student@linux-journey:~$ </span>
+          <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" spellcheck="false" autofocus>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terminal FAB for mobile -->
+<button class="terminal-fab" id="terminal-fab" onclick="toggleMobileTerminal()">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+</button>
+
+<!-- Coffee Bar -->
+<div class="coffee-bar">
+  <p>Enjoying Linux Journey? Support us and keep learning!</p>
+  <a href="index.html#courses">Explore More Courses</a>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>Made with love for the Linux community &mdash; <a href="index.html">Linux Journey</a></p>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Load Course Data -->
+<script src="course-data-getting-started.js"></script>
+<script src="course-data-command-line.js"></script>
+<script src="course-data-text-fu.js"></script>
+<script src="course-data-user-management.js"></script>
+<script src="course-data-permissions.js"></script>
+<script src="course-data-packages.js"></script>
+
+<script>
+// === Course Registry ===
+const COURSES = {
+  'getting-started': gettingStartedCourse,
+  'command-line': commandLineCourse,
+  'text-fu': textFuCourse,
+  'user-management': userManagementCourse,
+  'permissions': permissionsCourse,
+  'packages': packagesCourse
+};
+
+// === State ===
+let currentCourse = null;
+let currentLessonIndex = 0;
+let completedLessons = {};
+
+// === Initialize ===
+function init() {
+  const courseId = window.location.hash.replace('#', '') || 'getting-started';
+
+  if (!COURSES[courseId]) {
+    showCourseNotFound();
+    return;
+  }
+
+  currentCourse = COURSES[courseId];
+
+  // Load progress from localStorage
+  loadProgress(courseId);
+
+  // Render course header
+  renderCourseHeader();
+
+  // Render sidebar
+  renderSidebar();
+
+  // Check if there's a lesson index in the URL
+  const params = new URLSearchParams(window.location.search);
+  const lessonIdx = parseInt(params.get('lesson'));
+  if (!isNaN(lessonIdx) && lessonIdx >= 0 && lessonIdx < currentCourse.lessons.length) {
+    currentLessonIndex = lessonIdx;
+  }
+
+  // Render first lesson
+  renderLesson(currentLessonIndex);
+
+  // Update sidebar active state
+  updateSidebarActive();
+
+  // Setup mobile sidebar toggle
+  setupMobileSidebar();
+}
+
+// === Progress Management ===
+function loadProgress(courseId) {
+  try {
+    const saved = localStorage.getItem('linuxjourney_progress_' + courseId);
+    completedLessons = saved ? JSON.parse(saved) : {};
+  } catch (e) {
+    completedLessons = {};
+  }
+}
+
+function saveProgress() {
+  if (!currentCourse) return;
+  try {
+    localStorage.setItem('linuxjourney_progress_' + currentCourse.id, JSON.stringify(completedLessons));
+  } catch (e) {}
+}
+
+function getCompletedCount() {
+  return Object.keys(completedLessons).filter(k => completedLessons[k]).length;
+}
+
+function getTotalLessons() {
+  return currentCourse ? currentCourse.lessons.length : 0;
+}
+
+function getProgressPercent() {
+  const total = getTotalLessons();
+  if (total === 0) return 0;
+  return Math.round((getCompletedCount() / total) * 100);
+}
+
+// === Rendering ===
+function renderCourseHeader() {
+  document.getElementById('course-crumb').textContent = currentCourse.title;
+  document.getElementById('course-icon').textContent = currentCourse.icon;
+  document.getElementById('course-title').textContent = currentCourse.title;
+  document.getElementById('course-description').textContent = currentCourse.subtitle;
+  document.getElementById('course-time').textContent = currentCourse.estimatedTime;
+  document.getElementById('course-lesson-count').textContent = currentCourse.lessons.length + ' lessons';
+
+  const badge = document.getElementById('course-badge');
+  badge.textContent = currentCourse.difficulty;
+  badge.className = 'badge badge-' + currentCourse.difficulty;
+
+  updateProgressBar();
+  document.title = 'Linux Journey - ' + currentCourse.title;
+}
+
+function renderSidebar() {
+  const list = document.getElementById('lesson-list');
+  list.innerHTML = '';
+
+  currentCourse.lessons.forEach(function(lesson, index) {
+    const li = document.createElement('li');
+    li.className = 'lesson-item' + (completedLessons[index] ? ' completed' : '');
+    li.dataset.index = index;
+    li.onclick = function() { goToLesson(index); };
+
+    li.innerHTML =
+      '<div class="lesson-check">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '</div>' +
+      '<span class="lesson-number">' + (index + 1) + '</span>' +
+      '<span class="lesson-title-text">' + lesson.title + '</span>';
+
+    list.appendChild(li);
+  });
+}
+
+function renderLesson(index) {
+  if (!currentCourse || index < 0 || index >= currentCourse.lessons.length) return;
+
+  currentLessonIndex = index;
+  const lesson = currentCourse.lessons[index];
+
+  const contentDiv = document.getElementById('lesson-content');
+  contentDiv.innerHTML = lesson.content;
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Update nav buttons
+  updateNavButtons();
+
+  // Update sidebar active
+  updateSidebarActive();
+
+  // Update complete button
+  updateCompleteButton();
+
+  // Update URL
+  const newUrl = window.location.pathname + '?lesson=' + index + window.location.hash;
+  history.replaceState(null, '', newUrl);
+}
+
+function updateProgressBar() {
+  const percent = getProgressPercent();
+  document.getElementById('progress-bar').style.width = percent + '%';
+  document.getElementById('progress-text').textContent = percent + '%';
+}
+
+function updateSidebarActive() {
+  const items = document.querySelectorAll('.lesson-item');
+  items.forEach(function(item) {
+    const idx = parseInt(item.dataset.index);
+    item.classList.toggle('active', idx === currentLessonIndex);
+    item.classList.toggle('completed', !!completedLessons[idx]);
+  });
+}
+
+function updateNavButtons() {
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+
+  prevBtn.disabled = currentLessonIndex === 0;
+  nextBtn.disabled = currentLessonIndex === currentCourse.lessons.length - 1;
+}
+
+function updateCompleteButton() {
+  const btn = document.getElementById('btn-complete');
+  const isComplete = !!completedLessons[currentLessonIndex];
+
+  if (isComplete) {
+    btn.className = 'btn btn-completed';
+    btn.innerHTML =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>' +
+      'Completed';
+  } else {
+    btn.className = 'btn btn-complete';
+    btn.innerHTML =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>' +
+      'Mark Complete';
+  }
+}
+
+// === Navigation ===
+function goToLesson(index) {
+  if (index < 0 || index >= currentCourse.lessons.length) return;
+  renderLesson(index);
+  closeMobileSidebar();
+}
+
+function navigateLesson(direction) {
+  const newIndex = currentLessonIndex + direction;
+  if (newIndex >= 0 && newIndex < currentCourse.lessons.length) {
+    // Auto-mark as complete when moving to next
+    if (direction === 1 && !completedLessons[currentLessonIndex]) {
+      completedLessons[currentLessonIndex] = true;
+      saveProgress();
+      updateProgressBar();
+      updateSidebarActive();
+    }
+    renderLesson(newIndex);
+  }
+}
+
+// === Completion ===
+function toggleComplete() {
+  const wasComplete = !!completedLessons[currentLessonIndex];
+
+  if (wasComplete) {
+    delete completedLessons[currentLessonIndex];
+    showToast('Lesson marked as incomplete', 'undo', function() {
+      completedLessons[currentLessonIndex] = true;
+      saveProgress();
+      updateProgressBar();
+      updateSidebarActive();
+      updateCompleteButton();
+    });
+  } else {
+    completedLessons[currentLessonIndex] = true;
+    showToast('Lesson completed! Great work!', 'success');
+
+    // Check if all lessons are complete
+    if (getCompletedCount() === getTotalLessons()) {
+      setTimeout(function() {
+        showCelebration();
+      }, 800);
+    }
+  }
+
+  saveProgress();
+  updateProgressBar();
+  updateSidebarActive();
+  updateCompleteButton();
+}
+
+// === Toast Notifications ===
+function showToast(message, type, undoCallback) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast' + (type === 'undo' ? ' undo' : '');
+
+  let html = '';
+  if (type === 'success') {
+    html += '<span class="toast-icon">&#10003;</span>';
+  } else if (type === 'undo') {
+    html += '<span class="toast-icon">&#8634;</span>';
+  }
+  html += '<span>' + message + '</span>';
+
+  if (undoCallback) {
+    html += '<button class="toast-btn">Undo</button>';
+  }
+
+  toast.innerHTML = html;
+
+  if (undoCallback) {
+    toast.querySelector('.toast-btn').onclick = function() {
+      undoCallback();
+      removeToast(toast);
+    };
+  }
+
+  container.appendChild(toast);
+
+  // Auto-remove after 4 seconds
+  setTimeout(function() {
+    removeToast(toast);
+  }, 4000);
+}
+
+function removeToast(toast) {
+  if (!toast.parentNode) return;
+  toast.style.animation = 'slideOut 0.3s ease forwards';
+  setTimeout(function() {
+    if (toast.parentNode) toast.parentNode.removeChild(toast);
+  }, 300);
+}
+
+// === Celebration ===
+function showCelebration() {
+  const contentDiv = document.getElementById('lesson-content');
+  const celebrationHtml =
+    '<div class="celebration">' +
+      '<div class="emoji">&#127881;</div>' +
+      '<h3>Congratulations!</h3>' +
+      '<p>You have completed all lessons in <strong>' + currentCourse.title + '</strong>!</p>' +
+      '<p>Ready for the next challenge? <a href="index.html#courses" style="color:var(--accent)">Explore more courses</a></p>' +
+    '</div>';
+  contentDiv.innerHTML += celebrationHtml;
+}
+
+// === Mobile Sidebar ===
+function setupMobileSidebar() {
+  const toggle = document.getElementById('sidebar-toggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+
+  toggle.onclick = function() {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  };
+
+  overlay.onclick = function() {
+    closeMobileSidebar();
+  };
+}
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+// === Course Not Found ===
+function showCourseNotFound() {
+  document.getElementById('course-crumb').textContent = 'Not Found';
+  document.getElementById('course-header').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'none';
+  document.getElementById('lesson-content').innerHTML =
+    '<div class="course-not-found">' +
+      '<h2>Course Not Found</h2>' +
+      '<p>The course you are looking for does not exist.</p>' +
+      '<a href="index.html">Go back to Home</a>' +
+    '</div>';
+  document.getElementById('lesson-nav').style.display = 'none';
+}
+
+// === Keyboard Navigation ===
+document.addEventListener('keydown', function(e) {
+  if (!currentCourse) return;
+  if (document.activeElement === document.getElementById('terminal-input')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    navigateLesson(-1);
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    navigateLesson(1);
+  } else if (e.key === 'c' || e.key === 'C') {
+    toggleComplete();
+  }
+});
+
+// ═══════════════════════════════════════════
+//  INTERACTIVE TERMINAL SIMULATOR
+// ═══════════════════════════════════════════
+
+var termCwd = '/home/student';
+var termCwdName = '~';
+var termUser = 'student';
+var termHost = 'linux-journey';
+var termHistory = [];
+var termHistoryIndex = -1;
+
+// Simulated filesystem
+var termFs = {
+  '/': { type: 'dir', children: ['home', 'etc', 'var', 'usr', 'tmp', 'bin', 'opt'] },
+  '/home': { type: 'dir', children: ['student'] },
+  '/home/student': { type: 'dir', children: ['Documents', 'Downloads', 'Pictures', 'Music', 'Desktop', '.bashrc', '.profile', 'hello.txt', 'notes.md'] },
+  '/home/student/Documents': { type: 'dir', children: ['report.txt', 'project_notes.md', 'todo.txt'] },
+  '/home/student/Downloads': { type: 'dir', children: ['ubuntu-24.04.iso', 'README.pdf'] },
+  '/home/student/Pictures': { type: 'dir', children: ['screenshot.png', 'wallpaper.jpg'] },
+  '/home/student/Music': { type: 'dir', children: [] },
+  '/home/student/Desktop': { type: 'dir', children: [] },
+  '/home/student/.bashrc': { type: 'file', content: '# ~/.bashrc\nexport PATH=$PATH:/usr/local/bin\nalias ll="ls -la"\nalias cls="clear"' },
+  '/home/student/.profile': { type: 'file', content: '# ~/.profile\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi' },
+  '/home/student/hello.txt': { type: 'file', content: 'Hello, World!\nWelcome to Linux Journey!\nThis is a practice terminal.' },
+  '/home/student/notes.md': { type: 'file', content: '# Linux Notes\n\n- Learn the command line\n- Practice every day\n- Use the manual pages' },
+  '/home/student/Documents/report.txt': { type: 'file', content: 'Quarterly Report\n================\n\nRevenue: $1.2M\nExpenses: $800K\nProfit: $400K' },
+  '/home/student/Documents/project_notes.md': { type: 'file', content: '# Project Notes\n\n## Phase 1\n- Setup environment\n- Install dependencies\n\n## Phase 2\n- Write tests\n- Deploy' },
+  '/home/student/Documents/todo.txt': { type: 'file', content: '1. Learn Linux commands\n2. Practice shell scripting\n3. Set up a server\n4. Learn networking' },
+  '/home/student/Downloads/ubuntu-24.04.iso': { type: 'file', content: '[Binary file - 4.7GB]' },
+  '/home/student/Downloads/README.pdf': { type: 'file', content: '[Binary PDF file]' },
+  '/home/student/Pictures/screenshot.png': { type: 'file', content: '[Binary image file]' },
+  '/home/student/Pictures/wallpaper.jpg': { type: 'file', content: '[Binary image file]' },
+  '/etc': { type: 'dir', children: ['hostname', 'passwd', 'os-release', 'hosts'] },
+  '/etc/hostname': { type: 'file', content: 'linux-journey' },
+  '/etc/passwd': { type: 'file', content: 'root:x:0:0:root:/root:/bin/bash\nstudent:x:1000:1000:Student User:/home/student:/bin/bash' },
+  '/etc/os-release': { type: 'file', content: 'NAME="Linux Journey OS"\nVERSION="1.0"\nID=linuxjourney\nPRETTY_NAME="Linux Journey OS 1.0"' },
+  '/etc/hosts': { type: 'file', content: '127.0.0.1\tlocalhost\n127.0.1.1\tlinux-journey' },
+  '/var': { type: 'dir', children: ['log'] },
+  '/var/log': { type: 'dir', children: ['syslog'] },
+  '/var/log/syslog': { type: 'file', content: 'Jan 15 10:00:01 linux-journey systemd[1]: Started Session 1.\nJan 15 10:05:22 linux-journey kernel: Linux version 6.5.0' },
+  '/usr': { type: 'dir', children: ['bin', 'local'] },
+  '/usr/bin': { type: 'dir', children: [] },
+  '/usr/local': { type: 'dir', children: ['bin'] },
+  '/usr/local/bin': { type: 'dir', children: [] },
+  '/tmp': { type: 'dir', children: [] },
+  '/bin': { type: 'dir', children: [] },
+  '/opt': { type: 'dir', children: [] }
+};
+
+function termGetPrompt() {
+  var path = termCwdName;
+  if (termCwd === '/home/student') path = '~';
+  else if (termCwd.startsWith('/home/student/')) path = '~' + termCwd.substring(14);
+  return termUser + '@' + termHost + ':' + path + '$ ';
+}
+
+function termUpdatePromptDisplay() {
+  document.getElementById('terminal-prompt').textContent = termGetPrompt();
+}
+
+function termResolvePath(p) {
+  if (!p) return termCwd;
+  if (p === '~') return '/home/student';
+  if (p.startsWith('~/')) return '/home/student/' + p.substring(2);
+  if (p.startsWith('/')) return p;
+  return termCwd + '/' + p;
+}
+
+function termNormalizePath(p) {
+  var parts = p.split('/').filter(function(x) { return x !== '' && x !== '.'; });
+  var result = [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i] === '..') { if (result.length > 0) result.pop(); }
+    else result.push(parts[i]);
+  }
+  return '/' + result.join('/');
+}
+
+function termNodeExists(path) {
+  return termFs[termNormalizePath(path)] !== undefined;
+}
+
+function termGetNode(path) {
+  return termFs[termNormalizePath(path)];
+}
+
+function termWriteLine(html) {
+  var body = document.getElementById('terminal-body');
+  var div = document.createElement('div');
+  div.className = 'terminal-line';
+  div.innerHTML = html;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+function termWriteOutput(text, cls) {
+  cls = cls || 'output';
+  termWriteLine('<span class="' + cls + '">' + termEscapeHtml(text) + '</span>');
+}
+
+function termEscapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function termProcessCommand(cmdLine) {
+  // Show the command
+  termWriteLine('<span class="prompt">' + termEscapeHtml(termGetPrompt()) + '</span><span class="cmd">' + termEscapeHtml(cmdLine) + '</span>');
+
+  var parts = cmdLine.trim().split(/\s+/);
+  var cmd = parts[0];
+  var args = parts.slice(1);
+
+  if (!cmd) return;
+
+  termHistory.push(cmdLine);
+  termHistoryIndex = termHistory.length;
+
+  switch(cmd) {
+    case 'help':
+      termWriteOutput('Available commands:');
+      termWriteOutput('  ls [dir]        - List directory contents');
+      termWriteOutput('  cd [dir]        - Change directory');
+      termWriteOutput('  pwd             - Print working directory');
+      termWriteOutput('  cat [file]      - Display file contents');
+      termWriteOutput('  echo [text]     - Print text');
+      termWriteOutput('  touch [file]    - Create empty file');
+      termWriteOutput('  mkdir [dir]     - Create directory');
+      termWriteOutput('  rm [file]       - Remove file');
+      termWriteOutput('  rmdir [dir]     - Remove empty directory');
+      termWriteOutput('  cp [src] [dst]  - Copy file');
+      termWriteOutput('  mv [src] [dst]  - Move/rename file');
+      termWriteOutput('  head [file]     - Show first 10 lines');
+      termWriteOutput('  tail [file]     - Show last 5 lines');
+      termWriteOutput('  wc [file]       - Word count');
+      termWriteOutput('  grep [pat] [f]  - Search in file');
+      termWriteOutput('  whoami          - Current user');
+      termWriteOutput('  hostname        - System hostname');
+      termWriteOutput('  date            - Current date/time');
+      termWriteOutput('  uname [-a]      - System info');
+      termWriteOutput('  history         - Command history');
+      termWriteOutput('  clear           - Clear terminal');
+      termWriteOutput('  exit            - Show farewell message');
+      break;
+
+    case 'pwd':
+      termWriteOutput(termCwd);
+      break;
+
+    case 'whoami':
+      termWriteOutput(termUser);
+      break;
+
+    case 'hostname':
+      termWriteOutput(termHost);
+      break;
+
+    case 'date':
+      termWriteOutput(new Date().toString());
+      break;
+
+    case 'uname':
+      if (args.indexOf('-a') !== -1) {
+        termWriteOutput('Linux linux-journey 6.5.0-generic #1 SMP x86_64 GNU/Linux');
+      } else {
+        termWriteOutput('Linux');
+      }
+      break;
+
+    case 'ls':
+      var targetPath = args[0] ? termNormalizePath(termResolvePath(args[0])) : termCwd;
+      var showHidden = args.indexOf('-a') !== -1 || args.indexOf('-la') !== -1 || args.indexOf('-al') !== -1;
+      var longFormat = args.indexOf('-l') !== -1 || args.indexOf('-la') !== -1 || args.indexOf('-al') !== -1;
+      var node = termGetNode(targetPath);
+      if (!node) { termWriteOutput('ls: cannot access \'' + args[0] + '\': No such file or directory', 'error'); break; }
+      if (node.type !== 'dir') { termWriteOutput(targetPath.split('/').pop()); break; }
+      var items = showHidden ? ['.', '..', '.bashrc', '.profile'].concat(node.children) : node.children.filter(function(c) { return !c.startsWith('.'); });
+      if (longFormat) {
+        items.forEach(function(item) {
+          var fullPath = termNormalizePath(targetPath + '/' + item);
+          var child = termGetNode(fullPath);
+          var isDir = child && child.type === 'dir';
+          var perms = isDir ? 'drwxr-xr-x' : '-rw-r--r--';
+          var size = (child && child.content) ? child.content.length : 4096;
+          var date = 'Jan 15 10:00';
+          termWriteLine('<span class="output">' + perms + ' 1 ' + termUser + ' ' + termUser + ' ' + String(size).padStart(5) + ' ' + date + ' </span><span class="' + (isDir ? 'dir' : 'output') + '">' + termEscapeHtml(item) + '</span>');
+        });
+      } else {
+        var line = '';
+        items.forEach(function(item) {
+          var fullPath = termNormalizePath(targetPath + '/' + item);
+          var child = termGetNode(fullPath);
+          var isDir = child && child.type === 'dir';
+          line += '<span class="' + (isDir ? 'dir' : 'output') + '">' + termEscapeHtml(item) + '</span>  ';
+        });
+        termWriteLine(line || '<span class="output">(empty)</span>');
+      }
+      break;
+
+    case 'cd':
+      if (!args[0] || args[0] === '~') {
+        termCwd = '/home/student'; termCwdName = '~';
+      } else if (args[0] === '..') {
+        var parent = termNormalizePath(termCwd + '/..');
+        if (termNodeExists(parent)) { termCwd = parent; termCwdName = parent === '/home/student' ? '~' : parent.split('/').pop(); }
+        else termWriteOutput('cd: ..: No such file or directory', 'error');
+      } else if (args[0] === '-') {
+        termWriteOutput('(previous directory feature not simulated)', 'info');
+      } else {
+        var newPath = termNormalizePath(termResolvePath(args[0]));
+        var node = termGetNode(newPath);
+        if (node && node.type === 'dir') { termCwd = newPath; termCwdName = newPath === '/home/student' ? '~' : newPath.split('/').pop(); }
+        else termWriteOutput('cd: ' + args[0] + ': No such file or directory', 'error');
+      }
+      termUpdatePromptDisplay();
+      break;
+
+    case 'cat':
+      if (!args[0]) { termWriteOutput('cat: missing operand', 'error'); break; }
+      var filePath = termNormalizePath(termResolvePath(args[0]));
+      var fileNode = termGetNode(filePath);
+      if (!fileNode) { termWriteOutput('cat: ' + args[0] + ': No such file or directory', 'error'); break; }
+      if (fileNode.type === 'dir') { termWriteOutput('cat: ' + args[0] + ': Is a directory', 'error'); break; }
+      fileNode.content.split('\n').forEach(function(line) { termWriteOutput(line); });
+      break;
+
+    case 'echo':
+      var text = args.join(' ');
+      // Remove quotes
+      text = text.replace(/^['"]|['"]$/g, '');
+      if (text.indexOf('>') !== -1) {
+        var echoParts = text.split('>');
+        var content = echoParts[0].trim();
+        var dest = echoParts[1].trim();
+        var destPath = termNormalizePath(termResolvePath(dest));
+        termFs[destPath] = { type: 'file', content: content };
+        // Add to parent dir
+        var parentDir = termNormalizePath(destPath.substring(0, destPath.lastIndexOf('/')));
+        var fileName = destPath.split('/').pop();
+        if (termFs[parentDir] && termFs[parentDir].children.indexOf(fileName) === -1) {
+          termFs[parentDir].children.push(fileName);
+        }
+      } else {
+        termWriteOutput(text);
+      }
+      break;
+
+    case 'touch':
+      if (!args[0]) { termWriteOutput('touch: missing operand', 'error'); break; }
+      var touchPath = termNormalizePath(termResolvePath(args[0]));
+      if (!termGetNode(touchPath)) {
+        termFs[touchPath] = { type: 'file', content: '' };
+        var parentDir = termNormalizePath(touchPath.substring(0, touchPath.lastIndexOf('/')));
+        var fileName = touchPath.split('/').pop();
+        if (termFs[parentDir] && termFs[parentDir].children.indexOf(fileName) === -1) {
+          termFs[parentDir].children.push(fileName);
+        }
+      }
+      break;
+
+    case 'mkdir':
+      if (!args[0]) { termWriteOutput('mkdir: missing operand', 'error'); break; }
+      var mkPath = termNormalizePath(termResolvePath(args[0]));
+      if (termGetNode(mkPath)) { termWriteOutput('mkdir: cannot create directory \'' + args[0] + '\': File exists', 'error'); break; }
+      termFs[mkPath] = { type: 'dir', children: [] };
+      var mkParent = termNormalizePath(mkPath.substring(0, mkPath.lastIndexOf('/')));
+      var mkName = mkPath.split('/').pop();
+      if (termFs[mkParent]) termFs[mkParent].children.push(mkName);
+      break;
+
+    case 'rm':
+      if (!args[0]) { termWriteOutput('rm: missing operand', 'error'); break; }
+      var rmPath = termNormalizePath(termResolvePath(args[0]));
+      var rmNode = termGetNode(rmPath);
+      if (!rmNode) { termWriteOutput('rm: cannot remove \'' + args[0] + '\': No such file or directory', 'error'); break; }
+      if (rmNode.type === 'dir') { termWriteOutput('rm: cannot remove \'' + args[0] + '\': Is a directory (use rm -r)', 'error'); break; }
+      delete termFs[rmPath];
+      var rmParent = termNormalizePath(rmPath.substring(0, rmPath.lastIndexOf('/')));
+      var rmName = rmPath.split('/').pop();
+      if (termFs[rmParent]) termFs[rmParent].children = termFs[rmParent].children.filter(function(c) { return c !== rmName; });
+      break;
+
+    case 'rmdir':
+      if (!args[0]) { termWriteOutput('rmdir: missing operand', 'error'); break; }
+      var rmdirPath = termNormalizePath(termResolvePath(args[0]));
+      var rmdirNode = termGetNode(rmdirPath);
+      if (!rmdirNode) { termWriteOutput('rmdir: failed to remove \'' + args[0] + '\': No such file or directory', 'error'); break; }
+      if (rmdirNode.type !== 'dir') { termWriteOutput('rmdir: failed to remove \'' + args[0] + '\': Not a directory', 'error'); break; }
+      if (rmdirNode.children.length > 0) { termWriteOutput('rmdir: failed to remove \'' + args[0] + '\': Directory not empty', 'error'); break; }
+      delete termFs[rmdirPath];
+      var rmdirParent = termNormalizePath(rmdirPath.substring(0, rmdirPath.lastIndexOf('/')));
+      var rmdirName = rmdirPath.split('/').pop();
+      if (termFs[rmdirParent]) termFs[rmdirParent].children = termFs[rmdirParent].children.filter(function(c) { return c !== rmdirName; });
+      break;
+
+    case 'cp':
+      if (args.length < 2) { termWriteOutput('cp: missing operand', 'error'); break; }
+      var cpSrc = termNormalizePath(termResolvePath(args[0]));
+      var cpDst = termNormalizePath(termResolvePath(args[1]));
+      var cpNode = termGetNode(cpSrc);
+      if (!cpNode) { termWriteOutput('cp: cannot stat \'' + args[0] + '\': No such file or directory', 'error'); break; }
+      if (cpNode.type === 'dir') { termWriteOutput('cp: omitting directory \'' + args[0] + '\'', 'error'); break; }
+      termFs[cpDst] = { type: 'file', content: cpNode.content };
+      var cpParent = termNormalizePath(cpDst.substring(0, cpDst.lastIndexOf('/')));
+      var cpName = cpDst.split('/').pop();
+      if (termFs[cpParent] && termFs[cpParent].children.indexOf(cpName) === -1) termFs[cpParent].children.push(cpName);
+      break;
+
+    case 'mv':
+      if (args.length < 2) { termWriteOutput('mv: missing operand', 'error'); break; }
+      var mvSrc = termNormalizePath(termResolvePath(args[0]));
+      var mvDst = termNormalizePath(termResolvePath(args[1]));
+      var mvNode = termGetNode(mvSrc);
+      if (!mvNode) { termWriteOutput('mv: cannot stat \'' + args[0] + '\': No such file or directory', 'error'); break; }
+      termFs[mvDst] = mvNode;
+      delete termFs[mvSrc];
+      // Remove from old parent
+      var mvOldParent = termNormalizePath(mvSrc.substring(0, mvSrc.lastIndexOf('/')));
+      var mvOldName = mvSrc.split('/').pop();
+      if (termFs[mvOldParent]) termFs[mvOldParent].children = termFs[mvOldParent].children.filter(function(c) { return c !== mvOldName; });
+      // Add to new parent
+      var mvNewParent = termNormalizePath(mvDst.substring(0, mvDst.lastIndexOf('/')));
+      var mvNewName = mvDst.split('/').pop();
+      if (termFs[mvNewParent] && termFs[mvNewParent].children.indexOf(mvNewName) === -1) termFs[mvNewParent].children.push(mvNewName);
+      break;
+
+    case 'head':
+      if (!args[0]) { termWriteOutput('head: missing operand', 'error'); break; }
+      var headPath = termNormalizePath(termResolvePath(args[0]));
+      var headNode = termGetNode(headPath);
+      if (!headNode) { termWriteOutput('head: cannot open \'' + args[0] + '\'', 'error'); break; }
+      if (headNode.type === 'dir') { termWriteOutput('head: Error reading \'' + args[0] + '\'', 'error'); break; }
+      headNode.content.split('\n').slice(0, 10).forEach(function(l) { termWriteOutput(l); });
+      break;
+
+    case 'tail':
+      if (!args[0]) { termWriteOutput('tail: missing operand', 'error'); break; }
+      var tailPath = termNormalizePath(termResolvePath(args[0]));
+      var tailNode = termGetNode(tailPath);
+      if (!tailNode) { termWriteOutput('tail: cannot open \'' + args[0] + '\'', 'error'); break; }
+      if (tailNode.type === 'dir') { termWriteOutput('tail: Error reading \'' + args[0] + '\'', 'error'); break; }
+      var lines = tailNode.content.split('\n');
+      lines.slice(Math.max(lines.length - 5, 0)).forEach(function(l) { termWriteOutput(l); });
+      break;
+
+    case 'wc':
+      if (!args[0]) { termWriteOutput('wc: missing operand', 'error'); break; }
+      var wcPath = termNormalizePath(termResolvePath(args[0]));
+      var wcNode = termGetNode(wcPath);
+      if (!wcNode) { termWriteOutput('wc: ' + args[0] + ': No such file', 'error'); break; }
+      if (wcNode.type === 'dir') { termWriteOutput('wc: ' + args[0] + ': Is a directory', 'error'); break; }
+      var wclines = wcNode.content.split('\n').length;
+      var wcwords = wcNode.content.split(/\s+/).filter(function(w) { return w; }).length;
+      var wcchars = wcNode.content.length;
+      termWriteOutput('  ' + wclines + '  ' + wcwords + ' ' + wcchars + ' ' + args[0]);
+      break;
+
+    case 'grep':
+      if (args.length < 2) { termWriteOutput('Usage: grep PATTERN FILE', 'error'); break; }
+      var grepPattern = args[0];
+      var grepPath = termNormalizePath(termResolvePath(args[1]));
+      var grepNode = termGetNode(grepPath);
+      if (!grepNode) { termWriteOutput('grep: ' + args[1] + ': No such file', 'error'); break; }
+      if (grepNode.type === 'dir') { termWriteOutput('grep: ' + args[1] + ': Is a directory', 'error'); break; }
+      grepNode.content.split('\n').forEach(function(line) {
+        if (line.toLowerCase().indexOf(grepPattern.toLowerCase()) !== -1) {
+          var highlighted = line.replace(new RegExp('(' + grepPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<span class="highlight">$1</span>');
+          termWriteLine('<span class="output">' + highlighted + '</span>');
+        }
+      });
+      break;
+
+    case 'clear':
+      document.getElementById('terminal-body').innerHTML = '';
+      break;
+
+    case 'history':
+      termHistory.forEach(function(h, i) {
+        termWriteOutput('  ' + (i + 1) + '  ' + h);
+      });
+      break;
+
+    case 'exit':
+      termWriteOutput('Goodbye! Keep practicing your Linux skills!', 'info');
+      break;
+
+    default:
+      termWriteOutput(cmd + ': command not found. Type \'help\' for available commands.', 'error');
+  }
+}
+
+function initTerminal() {
+  var body = document.getElementById('terminal-body');
+  body.innerHTML = '';
+  termWriteLine('<span class="info">Welcome to Linux Journey Terminal!</span>');
+  termWriteLine('<span class="output">Type \'help\' to see available commands.</span>');
+  termWriteLine('<span class="output">Use Tab for auto-completion, Up/Down arrows for command history.</span>');
+  termWriteLine('');
+
+  var input = document.getElementById('terminal-input');
+  input.value = '';
+
+  input.onkeydown = function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var cmd = input.value;
+      input.value = '';
+      termProcessCommand(cmd);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (termHistoryIndex > 0) {
+        termHistoryIndex--;
+        input.value = termHistory[termHistoryIndex];
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (termHistoryIndex < termHistory.length - 1) {
+        termHistoryIndex++;
+        input.value = termHistory[termHistoryIndex];
+      } else {
+        termHistoryIndex = termHistory.length;
+        input.value = '';
+      }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      termAutoComplete(input);
+    }
+  };
+}
+
+function termAutoComplete(input) {
+  var val = input.value;
+  var parts = val.split(/\s+/);
+  var last = parts[parts.length - 1] || '';
+  if (!last) return;
+
+  var dir = last.includes('/') ? termNormalizePath(termResolvePath(last.substring(0, last.lastIndexOf('/')))) : termCwd;
+  var prefix = last.includes('/') ? last.substring(last.lastIndexOf('/') + 1) : last;
+  var node = termGetNode(dir);
+  if (!node || node.type !== 'dir') return;
+
+  var matches = node.children.filter(function(c) { return c.startsWith(prefix); });
+  if (matches.length === 1) {
+    parts[parts.length - 1] = (last.includes('/') ? last.substring(0, last.lastIndexOf('/') + 1) : '') + matches[0];
+    var completed = termGetNode(termNormalizePath(termResolvePath(parts[parts.length - 1])));
+    if (completed && completed.type === 'dir') parts[parts.length - 1] += '/';
+    input.value = parts.join(' ');
+  } else if (matches.length > 1) {
+    termWriteLine('<span class="prompt">' + termEscapeHtml(termGetPrompt()) + '</span><span class="cmd">' + termEscapeHtml(val) + '</span>');
+    termWriteLine('<span class="output">' + matches.join('  ') + '</span>');
+  }
+}
+
+function focusTerminal() {
+  document.getElementById('terminal-input').focus();
+}
+
+function clearTerminal() {
+  document.getElementById('terminal-body').innerHTML = '';
+}
+
+function toggleTerminal() {
+  var panel = document.getElementById('terminal-panel');
+  panel.classList.toggle('collapsed');
+}
+
+function toggleMobileTerminal() {
+  var panel = document.getElementById('terminal-panel');
+  panel.classList.toggle('mobile-visible');
+  if (panel.classList.contains('mobile-visible')) {
+    document.getElementById('terminal-input').focus();
+  }
+}
+
+// Initialize terminal on DOMContentLoaded
+function initTerminalOnLoad() {
+  initTerminal();
+}
+
+// Override the original init to also init terminal
+var originalInit = init;
+init = function() {
+  originalInit();
+  initTerminalOnLoad();
+};
+
+// === Start ===
+document.addEventListener('DOMContentLoaded', init);
+
+// Handle hash changes
+window.addEventListener('hashchange', function() {
+  const courseId = window.location.hash.replace('#', '');
+  if (courseId && COURSES[courseId] && (!currentCourse || currentCourse.id !== courseId)) {
+    currentCourse = COURSES[courseId];
+    currentLessonIndex = 0;
+    completedLessons = {};
+    loadProgress(courseId);
+    renderCourseHeader();
+    renderSidebar();
+    renderLesson(0);
+  }
+});
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  EMBEDDED TERMINAL - Injected into every lesson content area  -->
+<!--  Does NOT modify any existing code or structure               -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<style>
+  /* === EMBEDDED TERMINAL STYLES === */
+  .embedded-terminal-wrapper {
+    margin: 28px 0 0 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0a0a0a;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    animation: embedTermFadeIn 0.4s ease;
+  }
+  @keyframes embedTermFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .embedded-terminal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .embedded-terminal-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .embedded-terminal-dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .embedded-terminal-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .embedded-terminal-dot:hover { opacity: 0.7; }
+  .embedded-terminal-dot.red { background: #ff5f57; }
+  .embedded-terminal-dot.yellow { background: #febc2e; }
+  .embedded-terminal-dot.green { background: #28c840; }
+
+  .embedded-terminal-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .embedded-terminal-header-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .embedded-terminal-header-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .embedded-terminal-header-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .embedded-terminal-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Inter', sans-serif;
+  }
+  .embedded-terminal-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: embedTermPulse 2s ease infinite;
+  }
+  @keyframes embedTermPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .embedded-terminal-body {
+    height: 340px;
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    background: #0a0a0a;
+    cursor: text;
+  }
+  .embedded-terminal-body::-webkit-scrollbar { width: 5px; }
+  .embedded-terminal-body::-webkit-scrollbar-track { background: transparent; }
+  .embedded-terminal-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .embedded-terminal-line {
+    margin-bottom: 1px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .embedded-terminal-line .prompt { color: #4caf50; font-weight: 600; }
+  .embedded-terminal-line .cmd { color: #e0e0e0; }
+  .embedded-terminal-line .output { color: #b0b0b0; }
+  .embedded-terminal-line .error { color: #f44336; }
+  .embedded-terminal-line .info { color: #00bfa5; }
+  .embedded-terminal-line .dir { color: #2196f3; font-weight: 600; }
+  .embedded-terminal-line .highlight { color: #ffc107; }
+  .embedded-terminal-line .success { color: #4caf50; }
+
+  .embedded-terminal-input-area {
+    padding: 10px 16px;
+    background: #0f0f0f;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+  }
+
+  .embedded-terminal-input-area .prompt {
+    color: #4caf50;
+    font-weight: 600;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+  }
+
+  .embedded-terminal-input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: #e0e0e0;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    outline: none;
+    caret-color: #4caf50;
+    margin-left: 6px;
+  }
+
+  .embedded-terminal-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background: #4caf50;
+    animation: embedTermBlink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 1px;
+  }
+  @keyframes embedTermBlink {
+    50% { opacity: 0; }
+  }
+
+  .embedded-terminal-hint {
+    padding: 6px 16px 10px;
+    background: #0f0f0f;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .embedded-terminal-hint-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .embedded-terminal-hint-item kbd {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text2);
+  }
+
+  @media (max-width: 900px) {
+    .embedded-terminal-body { height: 260px; }
+  }
+</style>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  EMBEDDED TERMINAL - Self-contained, injected into lesson area
+//  Shares the same simulated filesystem as the side panel terminal
+//  Does NOT modify any existing code or structure
+// ═══════════════════════════════════════════════════════════════
+
+(function() {
+  // State for embedded terminal
+  var embCwd = '/home/student';
+  var embUser = 'student';
+  var embHost = 'linux-journey';
+  var embHistory = [];
+  var embHistoryIdx = -1;
+  var embFs = null; // will clone from global termFs
+  var embTermId = 'embedded-terminal-instance';
+
+  // Deep clone the global filesystem on first use
+  function embCloneFs() {
+    if (embFs) return;
+    try {
+      embFs = JSON.parse(JSON.stringify(termFs));
+    } catch(e) {
+      // Fallback: create a minimal FS
+      embFs = {
+        '/': { type: 'dir', children: ['home', 'etc', 'var', 'usr', 'tmp', 'bin', 'opt'] },
+        '/home': { type: 'dir', children: ['student'] },
+        '/home/student': { type: 'dir', children: ['Documents', 'Downloads', 'Pictures', 'Music', 'Desktop', '.bashrc', '.profile', 'hello.txt', 'notes.md'] },
+        '/home/student/Documents': { type: 'dir', children: ['report.txt', 'project_notes.md', 'todo.txt'] },
+        '/home/student/Downloads': { type: 'dir', children: ['ubuntu-24.04.iso', 'README.pdf'] },
+        '/home/student/Pictures': { type: 'dir', children: ['screenshot.png', 'wallpaper.jpg'] },
+        '/home/student/Music': { type: 'dir', children: [] },
+        '/home/student/Desktop': { type: 'dir', children: [] },
+        '/home/student/.bashrc': { type: 'file', content: '# ~/.bashrc\nexport PATH=$PATH:/usr/local/bin\nalias ll="ls -la"\nalias cls="clear"' },
+        '/home/student/.profile': { type: 'file', content: '# ~/.profile\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi' },
+        '/home/student/hello.txt': { type: 'file', content: 'Hello, World!\nWelcome to Linux Journey!\nThis is a practice terminal.' },
+        '/home/student/notes.md': { type: 'file', content: '# Linux Notes\n\n- Learn the command line\n- Practice every day\n- Use the manual pages' },
+        '/home/student/Documents/report.txt': { type: 'file', content: 'Quarterly Report\n================\n\nRevenue: $1.2M\nExpenses: $800K\nProfit: $400K' },
+        '/home/student/Documents/project_notes.md': { type: 'file', content: '# Project Notes\n\n## Phase 1\n- Setup environment\n- Install dependencies\n\n## Phase 2\n- Write tests\n- Deploy' },
+        '/home/student/Documents/todo.txt': { type: 'file', content: '1. Learn Linux commands\n2. Practice shell scripting\n3. Set up a server\n4. Learn networking' },
+        '/home/student/Downloads/ubuntu-24.04.iso': { type: 'file', content: '[Binary file - 4.7GB]' },
+        '/home/student/Downloads/README.pdf': { type: 'file', content: '[Binary PDF file]' },
+        '/home/student/Pictures/screenshot.png': { type: 'file', content: '[Binary image file]' },
+        '/home/student/Pictures/wallpaper.jpg': { type: 'file', content: '[Binary image file]' },
+        '/etc': { type: 'dir', children: ['hostname', 'passwd', 'os-release', 'hosts'] },
+        '/etc/hostname': { type: 'file', content: 'linux-journey' },
+        '/etc/passwd': { type: 'file', content: 'root:x:0:0:root:/root:/bin/bash\nstudent:x:1000:1000:Student User:/home/student:/bin/bash' },
+        '/etc/os-release': { type: 'file', content: 'NAME="Linux Journey OS"\nVERSION="1.0"\nID=linuxjourney\nPRETTY_NAME="Linux Journey OS 1.0"' },
+        '/etc/hosts': { type: 'file', content: '127.0.0.1\tlocalhost\n127.0.1.1\tlinux-journey' },
+        '/var': { type: 'dir', children: ['log'] },
+        '/var/log': { type: 'dir', children: ['syslog'] },
+        '/var/log/syslog': { type: 'file', content: 'Jan 15 10:00:01 linux-journey systemd[1]: Started Session 1.' },
+        '/usr': { type: 'dir', children: ['bin', 'local'] },
+        '/usr/bin': { type: 'dir', children: [] },
+        '/usr/local': { type: 'dir', children: ['bin'] },
+        '/usr/local/bin': { type: 'dir', children: [] },
+        '/tmp': { type: 'dir', children: [] },
+        '/bin': { type: 'dir', children: [] },
+        '/opt': { type: 'dir', children: [] }
+      };
+    }
+  }
+
+  function embGetPrompt() {
+    var path = embCwd;
+    if (embCwd === '/home/student') path = '~';
+    else if (embCwd.startsWith('/home/student/')) path = '~' + embCwd.substring(14);
+    return embUser + '@' + embHost + ':' + path + '$ ';
+  }
+
+  function embResolvePath(p) {
+    if (!p) return embCwd;
+    if (p === '~') return '/home/student';
+    if (p.startsWith('~/')) return '/home/student/' + p.substring(2);
+    if (p.startsWith('/')) return p;
+    return embCwd + '/' + p;
+  }
+
+  function embNormalizePath(p) {
+    var parts = p.split('/').filter(function(x) { return x !== '' && x !== '.'; });
+    var result = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i] === '..') { if (result.length > 0) result.pop(); }
+      else result.push(parts[i]);
+    }
+    return '/' + result.join('/');
+  }
+
+  function embGetNode(path) { return embFs[embNormalizePath(path)]; }
+  function embNodeExists(path) { return embFs[embNormalizePath(path)] !== undefined; }
+
+  function embEscapeHtml(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function embWriteLine(html) {
+    var body = document.getElementById(embTermId + '-body');
+    if (!body) return;
+    var div = document.createElement('div');
+    div.className = 'embedded-terminal-line';
+    div.innerHTML = html;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function embWriteOutput(text, cls) {
+    cls = cls || 'output';
+    embWriteLine('<span class="' + cls + '">' + embEscapeHtml(text) + '</span>');
+  }
+
+  function embProcessCommand(cmdLine) {
+    // Show command with prompt
+    embWriteLine('<span class="prompt">' + embEscapeHtml(embGetPrompt()) + '</span><span class="cmd">' + embEscapeHtml(cmdLine) + '</span>');
+
+    var parts = cmdLine.trim().split(/\s+/);
+    var cmd = parts[0];
+    var args = parts.slice(1);
+
+    if (!cmd) return;
+
+    embHistory.push(cmdLine);
+    embHistoryIdx = embHistory.length;
+
+    // Reset filesystem for each command to stay in sync
+    embCloneFs();
+
+    switch(cmd) {
+      case 'help':
+        embWriteOutput('Available commands:', 'info');
+        embWriteOutput('');
+        embWriteOutput('  ls [dir]          - List directory contents');
+        embWriteOutput('  ls -l [dir]       - Long format listing');
+        embWriteOutput('  ls -a [dir]       - Show hidden files');
+        embWriteOutput('  cd [dir]          - Change directory');
+        embWriteOutput('  pwd               - Print working directory');
+        embWriteOutput('  cat [file]        - Display file contents');
+        embWriteOutput('  echo [text]       - Print text');
+        embWriteOutput('  echo text > file  - Write text to file');
+        embWriteOutput('  touch [file]      - Create empty file');
+        embWriteOutput('  mkdir [dir]       - Create directory');
+        embWriteOutput('  rm [file]         - Remove file');
+        embWriteOutput('  rm -r [dir]       - Remove directory recursively');
+        embWriteOutput('  rmdir [dir]       - Remove empty directory');
+        embWriteOutput('  cp [src] [dst]    - Copy file');
+        embWriteOutput('  mv [src] [dst]    - Move/rename file');
+        embWriteOutput('  head [file]       - Show first 10 lines');
+        embWriteOutput('  tail [file]       - Show last 5 lines');
+        embWriteOutput('  wc [file]         - Word/line/char count');
+        embWriteOutput('  grep [pattern] [file] - Search in file');
+        embWriteOutput('  find [dir] -name [pattern] - Find files');
+        embWriteOutput('  sort [file]       - Sort lines');
+        embWriteOutput('  uniq [file]       - Remove duplicate lines');
+        embWriteOutput('  diff [f1] [f2]    - Compare files');
+        embWriteOutput('  chmod [mode] [f]  - Change permissions (simulated)');
+        embWriteOutput('  chown [user] [f]  - Change owner (simulated)');
+        embWriteOutput('  file [path]       - Determine file type');
+        embWriteOutput('  which [cmd]       - Show command location');
+        embWriteOutput('  env               - Show environment variables');
+        embWriteOutput('  export VAR=val    - Set environment variable');
+        embWriteOutput('  alias             - Show aliases');
+        embWriteOutput('  whoami            - Current user');
+        embWriteOutput('  id                - User/group IDs');
+        embWriteOutput('  hostname          - System hostname');
+        embWriteOutput('  date              - Current date/time');
+        embWriteOutput('  cal               - Show calendar');
+        embWriteOutput('  uptime            - System uptime');
+        embWriteOutput('  uname [-a]        - System info');
+        embWriteOutput('  df                - Disk usage');
+        embWriteOutput('  free              - Memory usage');
+        embWriteOutput('  ps                - Process list');
+        embWriteOutput('  history           - Command history');
+        embWriteOutput('  clear             - Clear terminal');
+        embWriteOutput('  reset             - Reset terminal');
+        embWriteOutput('  exit              - Show farewell message');
+        embWriteOutput('');
+        embWriteOutput('Tip: Use Tab for auto-completion, Up/Down for history', 'info');
+        break;
+
+      case 'pwd':
+        embWriteOutput(embCwd);
+        break;
+
+      case 'whoami':
+        embWriteOutput(embUser);
+        break;
+
+      case 'id':
+        embWriteOutput('uid=1000(' + embUser + ') gid=1000(' + embUser + ') groups=1000(' + embUser + '),4(adm),27(sudo)');
+        break;
+
+      case 'hostname':
+        embWriteOutput(embHost);
+        break;
+
+      case 'date':
+        embWriteOutput(new Date().toString());
+        break;
+
+      case 'cal':
+        var now = new Date();
+        var month = now.toLocaleString('en-US', { month: 'long' });
+        var year = now.getFullYear();
+        var firstDay = new Date(year, now.getMonth(), 1).getDay();
+        var daysInMonth = new Date(year, now.getMonth() + 1, 0).getDate();
+        embWriteOutput('    ' + month + ' ' + year);
+        embWriteOutput('Su Mo Tu We Th Fr Sa');
+        var line = '';
+        for (var i = 0; i < firstDay; i++) line += '   ';
+        for (var d = 1; d <= daysInMonth; d++) {
+          var dayStr = d < 10 ? ' ' + d : '' + d;
+          line += dayStr + ' ';
+          if ((firstDay + d) % 7 === 0 || d === daysInMonth) {
+            embWriteOutput(line);
+            line = '';
+          }
+        }
+        break;
+
+      case 'uptime':
+        embWriteOutput(' ' + new Date().toLocaleTimeString() + ' up 42 days, 3:17, 1 user, load average: 0.08, 0.03, 0.01');
+        break;
+
+      case 'uname':
+        if (args.indexOf('-a') !== -1) {
+          embWriteOutput('Linux linux-journey 6.5.0-generic #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux');
+        } else if (args.indexOf('-r') !== -1) {
+          embWriteOutput('6.5.0-generic');
+        } else {
+          embWriteOutput('Linux');
+        }
+        break;
+
+      case 'df':
+        embWriteOutput('Filesystem     1K-blocks    Used Available Use% Mounted on');
+        embWriteOutput('/dev/sda1       51200000 8340000  42860000  17% /');
+        embWriteOutput('tmpfs            4096000       0   4096000   0% /tmp');
+        break;
+
+      case 'free':
+        embWriteOutput('              total        used        free      shared  buff/cache   available');
+        embWriteOutput('Mem:        8192000     2145000     4827000      256000     1220000     5563000');
+        embWriteOutput('Swap:       2097152           0     2097152');
+        break;
+
+      case 'ps':
+        embWriteOutput('  PID TTY          TIME CMD');
+        embWriteOutput('    1 ?        00:00:02 systemd');
+        embWriteOutput('  256 ?        00:00:00 bash');
+        embWriteOutput('  312 ?        00:00:00 ps');
+        break;
+
+      case 'env':
+        embWriteOutput('USER=' + embUser);
+        embWriteOutput('HOME=/home/' + embUser);
+        embWriteOutput('SHELL=/bin/bash');
+        embWriteOutput('PATH=/usr/local/bin:/usr/bin:/bin');
+        embWriteOutput('HOSTNAME=' + embHost);
+        embWriteOutput('TERM=xterm-256color');
+        embWriteOutput('LANG=en_US.UTF-8');
+        break;
+
+      case 'export':
+        if (args.length > 0) {
+          var expParts = args.join(' ').split('=');
+          if (expParts.length >= 2) {
+            embWriteOutput('Set ' + expParts[0] + '=' + expParts.slice(1).join('='), 'info');
+          }
+        }
+        break;
+
+      case 'alias':
+        embWriteOutput('alias ll="ls -la"');
+        embWriteOutput('alias cls="clear"');
+        break;
+
+      case 'which':
+        if (!args[0]) { embWriteOutput('which: missing argument', 'error'); break; }
+        var binCmds = ['ls','cd','pwd','cat','echo','touch','mkdir','rm','rmdir','cp','mv','head','tail','wc','grep','find','sort','uniq','chmod','chown','file','which','whoami','hostname','date','uname','df','free','ps'];
+        if (binCmds.indexOf(args[0]) !== -1) {
+          embWriteOutput('/usr/bin/' + args[0]);
+        } else {
+          embWriteOutput(args[0] + ' not found', 'error');
+        }
+        break;
+
+      case 'file':
+        if (!args[0]) { embWriteOutput('file: missing operand', 'error'); break; }
+        var fPath = embNormalizePath(embResolvePath(args[0]));
+        var fNode = embGetNode(fPath);
+        if (!fNode) { embWriteOutput(args[0] + ': cannot open (No such file or directory)', 'error'); break; }
+        if (fNode.type === 'dir') { embWriteOutput(args[0] + ': directory'); break; }
+        var name = fPath.split('.').pop();
+        var ftype = 'ASCII text';
+        if (name === 'md') ftype = 'UTF-8 Unicode text';
+        else if (name === 'txt') ftype = 'ASCII text';
+        else if (name === 'pdf') ftype = 'PDF document';
+        else if (name === 'iso') ftype = 'DOS/MBR boot sector ISO 9660';
+        else if (name === 'png') ftype = 'PNG image data';
+        else if (name === 'jpg') ftype = 'JPEG image data';
+        embWriteOutput(args[0] + ': ' + ftype);
+        break;
+
+      case 'ls':
+        var targetPath = args.filter(function(a) { return !a.startsWith('-'); })[0];
+        var lsFlags = args.filter(function(a) { return a.startsWith('-'); });
+        var showHidden = lsFlags.some(function(f) { return f.indexOf('a') !== -1; });
+        var longFormat = lsFlags.some(function(f) { return f.indexOf('l') !== -1; });
+        targetPath = targetPath ? embNormalizePath(embResolvePath(targetPath)) : embCwd;
+        var lsNode = embGetNode(targetPath);
+        if (!lsNode) { embWriteOutput('ls: cannot access \'' + (args.filter(function(a){return !a.startsWith('-');})[0] || '') + '\': No such file or directory', 'error'); break; }
+        if (lsNode.type !== 'dir') { embWriteOutput(targetPath.split('/').pop()); break; }
+        var lsItems = showHidden ? ['.', '..', '.bashrc', '.profile'].concat(lsNode.children.filter(function(c){return c!==' .bashrc' && c!=='.profile';})) : lsNode.children.filter(function(c) { return !c.startsWith('.'); });
+        if (longFormat) {
+          embWriteOutput('total ' + lsItems.length * 4);
+          lsItems.forEach(function(item) {
+            var fp = embNormalizePath(targetPath + '/' + item);
+            var ch = embGetNode(fp);
+            var isDir = ch && ch.type === 'dir';
+            var perms = isDir ? 'drwxr-xr-x' : '-rw-r--r--';
+            var size = (ch && ch.content) ? ch.content.length : (isDir ? 4096 : 0);
+            var dt = 'Jan 15 10:00';
+            embWriteLine('<span class="output">' + perms + ' 1 ' + embUser + ' ' + embUser + ' ' + String(size).padStart(6) + ' ' + dt + ' </span><span class="' + (isDir ? 'dir' : 'output') + '">' + embEscapeHtml(item) + '</span>');
+          });
+        } else {
+          var lsLine = '';
+          lsItems.forEach(function(item) {
+            var fp = embNormalizePath(targetPath + '/' + item);
+            var ch = embGetNode(fp);
+            var isDir = ch && ch.type === 'dir';
+            lsLine += '<span class="' + (isDir ? 'dir' : 'output') + '">' + embEscapeHtml(item) + '</span>  ';
+          });
+          embWriteLine(lsLine || '<span class="output">(empty)</span>');
+        }
+        break;
+
+      case 'cd':
+        if (!args[0] || args[0] === '~') {
+          embCwd = '/home/student';
+        } else if (args[0] === '..') {
+          var parent = embNormalizePath(embCwd + '/..');
+          if (embNodeExists(parent)) embCwd = parent;
+          else embWriteOutput('cd: ..: No such file or directory', 'error');
+        } else if (args[0] === '/') {
+          embCwd = '/';
+        } else {
+          var newPath = embNormalizePath(embResolvePath(args[0]));
+          var cdNode = embGetNode(newPath);
+          if (cdNode && cdNode.type === 'dir') embCwd = newPath;
+          else embWriteOutput('cd: ' + args[0] + ': No such file or directory', 'error');
+        }
+        embUpdatePrompt();
+        break;
+
+      case 'cat':
+        if (!args[0]) { embWriteOutput('cat: missing operand', 'error'); break; }
+        var catPath = embNormalizePath(embResolvePath(args[0]));
+        var catNode = embGetNode(catPath);
+        if (!catNode) { embWriteOutput('cat: ' + args[0] + ': No such file or directory', 'error'); break; }
+        if (catNode.type === 'dir') { embWriteOutput('cat: ' + args[0] + ': Is a directory', 'error'); break; }
+        catNode.content.split('\n').forEach(function(line) { embWriteOutput(line); });
+        break;
+
+      case 'echo':
+        var echoText = args.join(' ');
+        echoText = echoText.replace(/^['"]|['"]$/g, '');
+        if (echoText.indexOf('>>') !== -1) {
+          var eaParts = echoText.split('>>');
+          var eaContent = eaParts[0].trim();
+          var eaDest = eaParts[1].trim();
+          var eaPath = embNormalizePath(embResolvePath(eaDest));
+          var eaNode = embGetNode(eaPath);
+          if (eaNode && eaNode.type === 'file') {
+            eaNode.content += '\n' + eaContent;
+          } else {
+            embFs[eaPath] = { type: 'file', content: eaContent };
+            var eaParent = embNormalizePath(eaPath.substring(0, eaPath.lastIndexOf('/')));
+            var eaName = eaPath.split('/').pop();
+            if (embFs[eaParent] && embFs[eaParent].children.indexOf(eaName) === -1) embFs[eaParent].children.push(eaName);
+          }
+        } else if (echoText.indexOf('>') !== -1) {
+          var eParts = echoText.split('>');
+          var eContent = eParts[0].trim();
+          var eDest = eParts[1].trim();
+          var ePath = embNormalizePath(embResolvePath(eDest));
+          embFs[ePath] = { type: 'file', content: eContent };
+          var eParent = embNormalizePath(ePath.substring(0, ePath.lastIndexOf('/')));
+          var eName = ePath.split('/').pop();
+          if (embFs[eParent] && embFs[eParent].children.indexOf(eName) === -1) embFs[eParent].children.push(eName);
+        } else {
+          embWriteOutput(echoText);
+        }
+        break;
+
+      case 'touch':
+        if (!args[0]) { embWriteOutput('touch: missing operand', 'error'); break; }
+        var touchPath = embNormalizePath(embResolvePath(args[0]));
+        if (!embGetNode(touchPath)) {
+          embFs[touchPath] = { type: 'file', content: '' };
+          var tParent = embNormalizePath(touchPath.substring(0, touchPath.lastIndexOf('/')));
+          var tName = touchPath.split('/').pop();
+          if (embFs[tParent] && embFs[tParent].children.indexOf(tName) === -1) embFs[tParent].children.push(tName);
+        }
+        break;
+
+      case 'mkdir':
+        if (!args[0]) { embWriteOutput('mkdir: missing operand', 'error'); break; }
+        var mkPath = embNormalizePath(embResolvePath(args[0]));
+        if (embGetNode(mkPath)) { embWriteOutput('mkdir: cannot create directory \'' + args[0] + '\': File exists', 'error'); break; }
+        embFs[mkPath] = { type: 'dir', children: [] };
+        var mkParent = embNormalizePath(mkPath.substring(0, mkPath.lastIndexOf('/')));
+        var mkName = mkPath.split('/').pop();
+        if (embFs[mkParent]) embFs[mkParent].children.push(mkName);
+        break;
+
+      case 'rm':
+        if (!args[0]) { embWriteOutput('rm: missing operand', 'error'); break; }
+        var rmRecursive = args.indexOf('-r') !== -1 || args.indexOf('-rf') !== -1 || args.indexOf('-fr') !== -1;
+        var rmTarget = args.filter(function(a) { return !a.startsWith('-'); })[0];
+        if (!rmTarget) { embWriteOutput('rm: missing operand', 'error'); break; }
+        var rmPath = embNormalizePath(embResolvePath(rmTarget));
+        var rmNode = embGetNode(rmPath);
+        if (!rmNode) { embWriteOutput('rm: cannot remove \'' + rmTarget + '\': No such file or directory', 'error'); break; }
+        if (rmNode.type === 'dir' && !rmRecursive) { embWriteOutput('rm: cannot remove \'' + rmTarget + '\': Is a directory (use rm -r)', 'error'); break; }
+        if (rmNode.type === 'dir' && rmRecursive) {
+          // Remove all children recursively
+          var toRemove = [rmPath];
+          Object.keys(embFs).forEach(function(k) {
+            if (k.startsWith(rmPath + '/')) toRemove.push(k);
+          });
+          toRemove.forEach(function(k) { delete embFs[k]; });
+        } else {
+          delete embFs[rmPath];
+        }
+        var rmParent = embNormalizePath(rmPath.substring(0, rmPath.lastIndexOf('/')));
+        var rmName = rmPath.split('/').pop();
+        if (embFs[rmParent]) embFs[rmParent].children = embFs[rmParent].children.filter(function(c) { return c !== rmName; });
+        break;
+
+      case 'rmdir':
+        if (!args[0]) { embWriteOutput('rmdir: missing operand', 'error'); break; }
+        var rmdirPath = embNormalizePath(embResolvePath(args[0]));
+        var rmdirNode = embGetNode(rmdirPath);
+        if (!rmdirNode) { embWriteOutput('rmdir: failed to remove \'' + args[0] + '\': No such file or directory', 'error'); break; }
+        if (rmdirNode.type !== 'dir') { embWriteOutput('rmdir: failed to remove \'' + args[0] + '\': Not a directory', 'error'); break; }
+        if (rmdirNode.children.length > 0) { embWriteOutput('rmdir: failed to remove \'' + args[0] + '\': Directory not empty', 'error'); break; }
+        delete embFs[rmdirPath];
+        var rmdirParent = embNormalizePath(rmdirPath.substring(0, rmdirPath.lastIndexOf('/')));
+        var rmdirName = rmdirPath.split('/').pop();
+        if (embFs[rmdirParent]) embFs[rmdirParent].children = embFs[rmdirParent].children.filter(function(c) { return c !== rmdirName; });
+        break;
+
+      case 'cp':
+        if (args.length < 2) { embWriteOutput('cp: missing operand', 'error'); break; }
+        var cpSrc = embNormalizePath(embResolvePath(args[0]));
+        var cpDst = embNormalizePath(embResolvePath(args[1]));
+        var cpNode = embGetNode(cpSrc);
+        if (!cpNode) { embWriteOutput('cp: cannot stat \'' + args[0] + '\': No such file or directory', 'error'); break; }
+        if (cpNode.type === 'dir') { embWriteOutput('cp: omitting directory \'' + args[0] + '\'', 'error'); break; }
+        embFs[cpDst] = { type: 'file', content: cpNode.content };
+        var cpParent = embNormalizePath(cpDst.substring(0, cpDst.lastIndexOf('/')));
+        var cpName = cpDst.split('/').pop();
+        if (embFs[cpParent] && embFs[cpParent].children.indexOf(cpName) === -1) embFs[cpParent].children.push(cpName);
+        break;
+
+      case 'mv':
+        if (args.length < 2) { embWriteOutput('mv: missing operand', 'error'); break; }
+        var mvSrc = embNormalizePath(embResolvePath(args[0]));
+        var mvDst = embNormalizePath(embResolvePath(args[1]));
+        var mvNode = embGetNode(mvSrc);
+        if (!mvNode) { embWriteOutput('mv: cannot stat \'' + args[0] + '\': No such file or directory', 'error'); break; }
+        embFs[mvDst] = mvNode;
+        delete embFs[mvSrc];
+        var mvOldParent = embNormalizePath(mvSrc.substring(0, mvSrc.lastIndexOf('/')));
+        var mvOldName = mvSrc.split('/').pop();
+        if (embFs[mvOldParent]) embFs[mvOldParent].children = embFs[mvOldParent].children.filter(function(c) { return c !== mvOldName; });
+        var mvNewParent = embNormalizePath(mvDst.substring(0, mvDst.lastIndexOf('/')));
+        var mvNewName = mvDst.split('/').pop();
+        if (embFs[mvNewParent] && embFs[mvNewParent].children.indexOf(mvNewName) === -1) embFs[mvNewParent].children.push(mvNewName);
+        break;
+
+      case 'head':
+        if (!args[0]) { embWriteOutput('head: missing operand', 'error'); break; }
+        var headPath = embNormalizePath(embResolvePath(args[0]));
+        var headNode = embGetNode(headPath);
+        if (!headNode) { embWriteOutput('head: cannot open \'' + args[0] + '\'', 'error'); break; }
+        if (headNode.type === 'dir') { embWriteOutput('head: Error reading \'' + args[0] + '\'', 'error'); break; }
+        headNode.content.split('\n').slice(0, 10).forEach(function(l) { embWriteOutput(l); });
+        break;
+
+      case 'tail':
+        if (!args[0]) { embWriteOutput('tail: missing operand', 'error'); break; }
+        var tailPath = embNormalizePath(embResolvePath(args[0]));
+        var tailNode = embGetNode(tailPath);
+        if (!tailNode) { embWriteOutput('tail: cannot open \'' + args[0] + '\'', 'error'); break; }
+        if (tailNode.type === 'dir') { embWriteOutput('tail: Error reading \'' + args[0] + '\'', 'error'); break; }
+        var tLines = tailNode.content.split('\n');
+        tLines.slice(Math.max(tLines.length - 5, 0)).forEach(function(l) { embWriteOutput(l); });
+        break;
+
+      case 'wc':
+        if (!args[0]) { embWriteOutput('wc: missing operand', 'error'); break; }
+        var wcPath = embNormalizePath(embResolvePath(args[0]));
+        var wcNode = embGetNode(wcPath);
+        if (!wcNode) { embWriteOutput('wc: ' + args[0] + ': No such file', 'error'); break; }
+        if (wcNode.type === 'dir') { embWriteOutput('wc: ' + args[0] + ': Is a directory', 'error'); break; }
+        var wcl = wcNode.content.split('\n').length;
+        var wcw = wcNode.content.split(/\s+/).filter(function(w) { return w; }).length;
+        var wcc = wcNode.content.length;
+        embWriteOutput('  ' + wcl + '  ' + wcw + ' ' + wcc + ' ' + args[0]);
+        break;
+
+      case 'grep':
+        if (args.length < 2) { embWriteOutput('Usage: grep PATTERN FILE', 'error'); break; }
+        var gPat = args[0];
+        var gPath = embNormalizePath(embResolvePath(args[1]));
+        var gNode = embGetNode(gPath);
+        if (!gNode) { embWriteOutput('grep: ' + args[1] + ': No such file', 'error'); break; }
+        if (gNode.type === 'dir') { embWriteOutput('grep: ' + args[1] + ': Is a directory', 'error'); break; }
+        gNode.content.split('\n').forEach(function(line) {
+          if (line.toLowerCase().indexOf(gPat.toLowerCase()) !== -1) {
+            var highlighted = line.replace(new RegExp('(' + gPat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<span class="highlight">$1</span>');
+            embWriteLine('<span class="output">' + highlighted + '</span>');
+          }
+        });
+        break;
+
+      case 'find':
+        var fDir = args[0] || '.';
+        var fName = null;
+        var fIdx = args.indexOf('-name');
+        if (fIdx !== -1 && args[fIdx + 1]) fName = args[fIdx + 1];
+        if (fDir === '.') fDir = embCwd;
+        var fResults = [];
+        var fBase = embNormalizePath(embResolvePath(fDir));
+        Object.keys(embFs).forEach(function(k) {
+          if (k.startsWith(fBase)) {
+            var name = k.split('/').pop();
+            if (!fName || name.indexOf(fName.replace(/\*/g, '')) !== -1) {
+              var n = embGetNode(k);
+              fResults.push(k + (n && n.type === 'dir' ? '/' : ''));
+            }
+          }
+        });
+        fResults.forEach(function(r) { embWriteOutput(r); });
+        if (fResults.length === 0) embWriteOutput('(no results)');
+        break;
+
+      case 'sort':
+        if (!args[0]) { embWriteOutput('sort: missing operand', 'error'); break; }
+        var sortPath = embNormalizePath(embResolvePath(args[0]));
+        var sortNode = embGetNode(sortPath);
+        if (!sortNode) { embWriteOutput('sort: ' + args[0] + ': No such file', 'error'); break; }
+        if (sortNode.type === 'dir') { embWriteOutput('sort: Is a directory', 'error'); break; }
+        sortNode.content.split('\n').sort().forEach(function(l) { embWriteOutput(l); });
+        break;
+
+      case 'uniq':
+        if (!args[0]) { embWriteOutput('uniq: missing operand', 'error'); break; }
+        var uniqPath = embNormalizePath(embResolvePath(args[0]));
+        var uniqNode = embGetNode(uniqPath);
+        if (!uniqNode) { embWriteOutput('uniq: ' + args[0] + ': No such file', 'error'); break; }
+        if (uniqNode.type === 'dir') { embWriteOutput('uniq: Is a directory', 'error'); break; }
+        var uniqLines = uniqNode.content.split('\n');
+        var prev = null;
+        uniqLines.forEach(function(l) {
+          if (l !== prev) { embWriteOutput(l); prev = l; }
+        });
+        break;
+
+      case 'diff':
+        if (args.length < 2) { embWriteOutput('diff: need two files', 'error'); break; }
+        var d1Path = embNormalizePath(embResolvePath(args[0]));
+        var d2Path = embNormalizePath(embResolvePath(args[1]));
+        var d1Node = embGetNode(d1Path);
+        var d2Node = embGetNode(d2Path);
+        if (!d1Node) { embWriteOutput('diff: ' + args[0] + ': No such file', 'error'); break; }
+        if (!d2Node) { embWriteOutput('diff: ' + args[1] + ': No such file', 'error'); break; }
+        if (d1Node.content === d2Node.content) {
+          embWriteOutput('(files are identical)');
+        } else {
+          var d1Lines = d1Node.content.split('\n');
+          var d2Lines = d2Node.content.split('\n');
+          embWriteOutput(args[0] + ' vs ' + args[1] + ':', 'info');
+          for (var di = 0; di < Math.max(d1Lines.length, d2Lines.length); di++) {
+            if (d1Lines[di] !== d2Lines[di]) {
+              if (d1Lines[di] !== undefined) embWriteLine('<span class="error">< ' + embEscapeHtml(d1Lines[di]) + '</span>');
+              if (d2Lines[di] !== undefined) embWriteLine('<span class="success">> ' + embEscapeHtml(d2Lines[di]) + '</span>');
+            }
+          }
+        }
+        break;
+
+      case 'chmod':
+        if (args.length < 2) { embWriteOutput('chmod: missing operand', 'error'); break; }
+        embWriteOutput('permissions updated (simulated)', 'info');
+        break;
+
+      case 'chown':
+        if (args.length < 2) { embWriteOutput('chown: missing operand', 'error'); break; }
+        embWriteOutput('owner updated (simulated)', 'info');
+        break;
+
+      case 'clear':
+        var cBody = document.getElementById(embTermId + '-body');
+        if (cBody) cBody.innerHTML = '';
+        break;
+
+      case 'reset':
+        embCwd = '/home/student';
+        embHistory = [];
+        embHistoryIdx = -1;
+        embFs = null;
+        embCloneFs();
+        embUpdatePrompt();
+        var rBody = document.getElementById(embTermId + '-body');
+        if (rBody) rBody.innerHTML = '';
+        embWriteLine('<span class="info">Terminal reset.</span>');
+        embWriteLine('');
+        break;
+
+      case 'history':
+        embHistory.forEach(function(h, i) {
+          embWriteOutput('  ' + (i + 1) + '  ' + h);
+        });
+        break;
+
+      case 'exit':
+        embWriteOutput('Goodbye! Keep practicing your Linux skills!', 'info');
+        embWriteOutput('Type any command to continue...', 'info');
+        break;
+
+      case 'll':
+        // Alias for ls -la
+        args = ['-la'];
+        // fall through to ls
+        var llTarget = embCwd;
+        var llNode = embGetNode(llTarget);
+        if (llNode && llNode.type === 'dir') {
+          var llItems = ['.', '..', '.bashrc', '.profile'].concat(llNode.children.filter(function(c){return c!==' .bashrc' && c!=='.profile';}));
+          embWriteOutput('total ' + llItems.length * 4);
+          llItems.forEach(function(item) {
+            var fp = embNormalizePath(llTarget + '/' + item);
+            var ch = embGetNode(fp);
+            var isDir = ch && ch.type === 'dir';
+            var perms = isDir ? 'drwxr-xr-x' : '-rw-r--r--';
+            var size = (ch && ch.content) ? ch.content.length : (isDir ? 4096 : 0);
+            embWriteLine('<span class="output">' + perms + ' 1 ' + embUser + ' ' + embUser + ' ' + String(size).padStart(6) + ' Jan 15 10:00 </span><span class="' + (isDir ? 'dir' : 'output') + '">' + embEscapeHtml(item) + '</span>');
+          });
+        }
+        break;
+
+      case 'cls':
+        // Alias for clear
+        var clsBody = document.getElementById(embTermId + '-body');
+        if (clsBody) clsBody.innerHTML = '';
+        break;
+
+      default:
+        embWriteOutput(cmd + ': command not found. Type \'help\' for available commands.', 'error');
+    }
+  }
+
+  function embUpdatePrompt() {
+    var promptEl = document.getElementById(embTermId + '-prompt');
+    if (promptEl) promptEl.textContent = embGetPrompt();
+  }
+
+  function embAutoComplete(input) {
+    var val = input.value;
+    var parts = val.split(/\s+/);
+    var last = parts[parts.length - 1] || '';
+    if (!last) return;
+
+    var dir = last.includes('/') ? embNormalizePath(embResolvePath(last.substring(0, last.lastIndexOf('/')))) : embCwd;
+    var prefix = last.includes('/') ? last.substring(last.lastIndexOf('/') + 1) : last;
+    var node = embGetNode(dir);
+    if (!node || node.type !== 'dir') return;
+
+    var matches = node.children.filter(function(c) { return c.startsWith(prefix); });
+    if (matches.length === 1) {
+      parts[parts.length - 1] = (last.includes('/') ? last.substring(0, last.lastIndexOf('/') + 1) : '') + matches[0];
+      var completed = embGetNode(embNormalizePath(embResolvePath(parts[parts.length - 1])));
+      if (completed && completed.type === 'dir') parts[parts.length - 1] += '/';
+      input.value = parts.join(' ');
+    } else if (matches.length > 1) {
+      embWriteLine('<span class="prompt">' + embEscapeHtml(embGetPrompt()) + '</span><span class="cmd">' + embEscapeHtml(val) + '</span>');
+      embWriteLine('<span class="output">' + matches.join('  ') + '</span>');
+    }
+  }
+
+  function embFocusInput() {
+    var input = document.getElementById(embTermId + '-input');
+    if (input) input.focus();
+  }
+
+  // Create the embedded terminal HTML and inject it
+  function embInjectTerminal() {
+    embCloneFs();
+
+    var contentArea = document.querySelector('.content-area');
+    if (!contentArea) return;
+
+    // Remove existing embedded terminal if any
+    var existing = document.getElementById(embTermId);
+    if (existing) existing.remove();
+
+    // Find the lesson-nav to insert before it
+    var lessonNav = document.getElementById('lesson-nav');
+    if (!lessonNav) return;
+
+    // Create wrapper
+    var wrapper = document.createElement('div');
+    wrapper.id = embTermId;
+    wrapper.className = 'embedded-terminal-wrapper';
+
+    wrapper.innerHTML =
+      '<div class="embedded-terminal-header">' +
+        '<div class="embedded-terminal-header-left">' +
+          '<div class="embedded-terminal-dots">' +
+            '<span class="embedded-terminal-dot red" onclick="document.getElementById(\'' + embTermId + '\').style.display=\'none\'"></span>' +
+            '<span class="embedded-terminal-dot yellow" onclick="var b=document.getElementById(\'' + embTermId + '-body\');b.style.height=b.style.height===\'120px\'?\'340px\':\'120px\'"></span>' +
+            '<span class="embedded-terminal-dot green"></span>' +
+          '</div>' +
+          '<span class="embedded-terminal-title">Terminal</span>' +
+          '<div class="embedded-terminal-status">' +
+            '<span class="embedded-terminal-status-dot"></span>' +
+            '<span>Connected</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="embedded-terminal-header-right">' +
+          '<button class="embedded-terminal-header-btn" onclick="var b=document.getElementById(\'' + embTermId + '-body\');b.innerHTML=\'\'" title="Clear">&#10005;</button>' +
+          '<button class="embedded-terminal-header-btn" onclick="embResetEmbeddedTerminal()" title="Reset">&#8635;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="embedded-terminal-body" id="' + embTermId + '-body" onclick="embFocusInput()">' +
+      '</div>' +
+      '<div class="embedded-terminal-input-area">' +
+        '<span class="prompt" id="' + embTermId + '-prompt">' + embEscapeHtml(embGetPrompt()) + '</span>' +
+        '<input type="text" class="embedded-terminal-input" id="' + embTermId + '-input" autocomplete="off" spellcheck="false" placeholder="Type a command...">' +
+      '</div>' +
+      '<div class="embedded-terminal-hint">' +
+        '<span class="embedded-terminal-hint-item"><kbd>Tab</kbd> autocomplete</span>' +
+        '<span class="embedded-terminal-hint-item"><kbd>&uarr;</kbd><kbd>&darr;</kbd> history</span>' +
+        '<span class="embedded-terminal-hint-item"><kbd>help</kbd> show commands</span>' +
+        '<span class="embedded-terminal-hint-item"><kbd>clear</kbd> clear screen</span>' +
+      '</div>';
+
+    // Insert before lesson-nav
+    contentArea.insertBefore(wrapper, lessonNav);
+
+    // Initialize terminal content
+    embInitContent();
+
+    // Setup input handlers
+    embSetupInput();
+  }
+
+  function embInitContent() {
+    var body = document.getElementById(embTermId + '-body');
+    if (!body) return;
+    body.innerHTML = '';
+    embWriteLine('<span class="info">Welcome to the Linux Journey Practice Terminal!</span>');
+    embWriteLine('<span class="output">This terminal is fully interactive. Try the commands you learn in each lesson.</span>');
+    embWriteLine('<span class="output">Type <span class="info">help</span> to see all available commands.</span>');
+    embWriteLine('');
+  }
+
+  function embSetupInput() {
+    var input = document.getElementById(embTermId + '-input');
+    if (!input) return;
+
+    input.onkeydown = function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var cmd = input.value;
+        input.value = '';
+        embProcessCommand(cmd);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (embHistoryIdx > 0) {
+          embHistoryIdx--;
+          input.value = embHistory[embHistoryIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (embHistoryIdx < embHistory.length - 1) {
+          embHistoryIdx++;
+          input.value = embHistory[embHistoryIdx];
+        } else {
+          embHistoryIdx = embHistory.length;
+          input.value = '';
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        embAutoComplete(input);
+      } else if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        var b = document.getElementById(embTermId + '-body');
+        if (b) b.innerHTML = '';
+      }
+    };
+  }
+
+  // Global function for reset button
+  window.embResetEmbeddedTerminal = function() {
+    embCwd = '/home/student';
+    embHistory = [];
+    embHistoryIdx = -1;
+    embFs = null;
+    embCloneFs();
+    embUpdatePrompt();
+    embInitContent();
+  };
+
+  // Global function for focus
+  window.embFocusInput = embFocusInput;
+
+  // Hook into the existing renderLesson function to inject terminal after each lesson
+  var _originalRenderLesson = renderLesson;
+  renderLesson = function(index) {
+    _originalRenderLesson(index);
+    // Inject embedded terminal after lesson content is rendered
+    setTimeout(function() {
+      embInjectTerminal();
+    }, 50);
+  };
+
+  // Also inject on initial load
+  var _originalInit = init;
+  init = function() {
+    _originalInit();
+    setTimeout(function() {
+      embInjectTerminal();
+    }, 100);
+  };
+
+  // Re-attach DOMContentLoaded since we're overriding init again
+  // The previous override already set up the listener, so we need to also inject on hashchange
+  window.addEventListener('hashchange', function() {
+    setTimeout(function() {
+      embInjectTerminal();
+    }, 200);
+  });
+
+})();
+</script>
+
+</body>
+</html>
